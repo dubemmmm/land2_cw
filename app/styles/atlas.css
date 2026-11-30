@@ -141,12 +141,93 @@
 }
 
 .atlas .avatar {
-  width: 34px;
-  height: 34px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: var(--navy);
   color: #ffffff;
+  font: 600 13px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.atlas .avatar:hover,
+.atlas .avatar[aria-expanded="true"] {
+  background: var(--navy-300);
+}
+
+.atlas .avatar:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+/* The menu under the account icon. */
+.avatar-menu {
+  position: relative;
+}
+
+.avatar-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  gap: 2px;
+  width: 230px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--shadow-md);
+}
+
+.avatar-pop p {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 6px 10px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.avatar-pop p b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14.5px;
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatar-pop a,
+.avatar-pop button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--ink);
+  font: 500 14.5px var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.avatar-pop a:hover,
+.avatar-pop button:hover:not(:disabled) {
+  background: var(--paper-2);
+}
+
+.avatar-pop button:disabled {
+  color: var(--muted);
+  cursor: default;
 }
 
 /* ---------- Page area ---------- */
