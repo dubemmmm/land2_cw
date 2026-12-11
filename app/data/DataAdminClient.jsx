@@ -445,12 +445,12 @@ export default function DataAdminClient({
             <section className="data-card">
               <div className="data-section-head">
                 <div>
-                  <h2>Listings have their own desk</h2>
+                  <h2>Listings come from Airtable</h2>
                   <p>
-                    Every plot is edited in one place now: prices, sizes, photos, your own fields, and whether buyers can see each one.
+                    Plots are edited in the CW Airtable and copied to the site. See when the last copy ran, run one now, and check the rows that need fixing.
                   </p>
                 </div>
-                <Link className="cw-btn cw-btn-navy cw-btn-sm" href="/data/listings">Open the listings desk</Link>
+                <Link className="cw-btn cw-btn-navy cw-btn-sm" href="/data/listings">Open listings sync</Link>
               </div>
             </section>
           </div>

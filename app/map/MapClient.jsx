@@ -7,7 +7,7 @@ import { ArrowRight, LocateFixed, Minus, Plus, Search } from "lucide-react";
 import ConfidenceLegend from "@/components/ConfidenceLegend";
 import { averageConfidence, confidenceLevel, confidencePattern, confidenceScore } from "@/lib/metrics";
 import { areaPhoto, photoCredits } from "@/lib/photos";
-import { formatNaira } from "@/lib/plot";
+import { useCurrency } from "@/components/Currency";
 
 const NO_PRICES = {};
 const HOME_VIEW = { center: [6.445, 3.445], zoom: 12 };
@@ -28,6 +28,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
   const layerRef = useRef(null);
   const drawRef = useRef(null);
   const router = useRouter();
+  const { money } = useCurrency();
 
   const trackedRecords = useMemo(
     () => records.filter((n) => confidenceScore(n) >= 40).sort((a, b) => confidenceScore(b) - confidenceScore(a)),
@@ -64,7 +65,8 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
         prices,
         maxPrice,
         selectedId: selectedKey,
-        onSelect: setSelectedId
+        onSelect: setSelectedId,
+        money
       });
     };
     let cancelled = false;
@@ -77,7 +79,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
     return () => {
       cancelled = true;
     };
-  }, [filtered, prices, maxPrice, selectedKey]);
+  }, [filtered, prices, maxPrice, selectedKey, money]);
 
   useEffect(() => {
     let cancelled = false;
@@ -211,7 +213,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
               <dl className="map-selected-facts">
                 <div>
                   <dt>Price per m²</dt>
-                  <dd className="sq-fig">{selectedPrice ? formatNaira(selectedPrice) : "Not priced yet"}</dd>
+                  <dd className="sq-fig">{selectedPrice ? money(selectedPrice) : "Not priced yet"}</dd>
                 </div>
                 <div>
                   <dt>Data confidence</dt>
@@ -247,7 +249,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
                     <strong>{n.name}</strong>
                     <span>{n.jurisdiction} · {level} {score}</span>
                   </span>
-                  <span className="map-location-price sq-fig">{price ? `${formatNaira(price)}/m²` : "—"}</span>
+                  <span className="map-location-price sq-fig">{price ? `${money(price)}/m²` : "—"}</span>
                 </button>
               );
             })}
@@ -308,7 +310,7 @@ function escapeHtml(value) {
 
 // One outline and one square per location. Colours and fills come from
 // map.css (.map-area, .map-sq-*), so nothing is hardcoded here.
-function drawLocations(L, group, records, { prices, maxPrice, selectedId, onSelect }) {
+function drawLocations(L, group, records, { prices, maxPrice, selectedId, onSelect, money }) {
   group.clearLayers();
   records.forEach((n) => {
     const score = confidenceScore(n);
@@ -332,7 +334,7 @@ function drawLocations(L, group, records, { prices, maxPrice, selectedId, onSele
       iconSize: [side, side],
       iconAnchor: [side / 2, side / 2]
     });
-    const figure = price ? `${formatNaira(price)}/m²` : String(score);
+    const figure = price ? `${money(price)}/m²` : String(score);
 
     L.marker(center, {
       icon,

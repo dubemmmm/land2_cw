@@ -1,11 +1,16 @@
+"use client";
+
+import { useCurrency } from "@/components/Currency";
+
 // Yearly price per m² as a stepped trace with annotated ends.
 // points: [{ year, value, label?, projected?, current?, asking? }]
 export default function PriceTrace({ points = [], height = 220, className = "" }) {
+  const { relabel } = useCurrency();
   const data = points.filter((point) => Number.isFinite(Number(point.value)));
   if (data.length < 2) return null;
   // Years with gaps between them are recorded figures, not a yearly series.
   if (data.some((point, i) => i > 0 && point.year - data[i - 1].year !== 1)) {
-    return <RecordedTrace data={data} height={height} className={className} />;
+    return <RecordedTrace relabel={relabel} data={data} height={height} className={className} />;
   }
   const W = 640;
   const H = height;
@@ -53,7 +58,7 @@ export default function PriceTrace({ points = [], height = 220, className = "" }
           <rect x={pad.l + (i + 0.5) * stepX - 3} y={y(data[i].value) - 3} width="6" height="6" />
           <text x={pad.l + (i + 0.5) * stepX} y={y(data[i].value) - 10}
             textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"}>
-            {data[i].label || data[i].value}
+            {relabel(data[i].label) || data[i].value}
           </text>
         </g>
       ))}
@@ -63,7 +68,7 @@ export default function PriceTrace({ points = [], height = 220, className = "" }
 
 // A few recorded figures placed at their years. The join to an asking-price
 // point is dashed: it is measured differently from the figures before it.
-function RecordedTrace({ data, height, className }) {
+function RecordedTrace({ data, height, className, relabel }) {
   const W = 640;
   const H = height;
   const pad = { l: 44, r: 44, t: 34, b: 30 };
@@ -75,7 +80,7 @@ function RecordedTrace({ data, height, className }) {
   const y = (value) => pad.t + (1 - (value - min) / (max - min || 1)) * (H - pad.t - pad.b);
   return (
     <svg className={`sq-trace ${className}`} viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label={data.map((point) => `${point.year}: ${point.label || point.value}${point.basis ? `, ${point.basis}` : ""}`).join("; ")}>
+      aria-label={data.map((point) => `${point.year}: ${relabel(point.label) || point.value}${point.basis ? `, ${point.basis}` : ""}`).join("; ")}>
       <line className="sq-trace-base" x1={12} x2={W - 12} y1={H - pad.b} y2={H - pad.b} />
       {data.slice(1).map((point, i) => (
         <path key={point.year} className={point.asking ? "sq-trace-line projected" : "sq-trace-line"} pathLength={point.asking ? undefined : "1"}
@@ -86,7 +91,7 @@ function RecordedTrace({ data, height, className }) {
           <line className="sq-trace-tick" x1={x(point.year)} x2={x(point.year)} y1={H - pad.b} y2={H - pad.b + 5} />
           <text className="sq-trace-year" x={x(point.year)} y={H - 8} textAnchor="middle">{point.year}</text>
           <rect x={x(point.year) - 3} y={y(point.value) - 3} width="6" height="6" />
-          <text x={x(point.year)} y={y(point.value) - 10} textAnchor="middle">{point.label || point.value}</text>
+          <text x={x(point.year)} y={y(point.value) - 10} textAnchor="middle">{relabel(point.label) || point.value}</text>
         </g>
       ))}
     </svg>

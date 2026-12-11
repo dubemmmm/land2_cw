@@ -365,3 +365,101 @@
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- Naira / dollar switch, in the portal bar and the public nav ---------- */
+.cur-toggle {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.cur-toggle button {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: 500 13px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.cur-toggle button:hover {
+  color: var(--ink);
+}
+
+.cur-toggle button.is-on {
+  background: var(--navy);
+  color: #fff;
+}
+
+.cur-toggle button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.sq-nav-actions {
+  gap: 12px;
+}
+
+@media (max-width: 1180px) {
+  .cur-toggle button span {
+    display: none;
+  }
+}
+
+/* ---------- WhatsApp button, fixed to the corner of buyer-facing pages ---------- */
+.wa-float {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 390;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #1fa855;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(17, 29, 66, 0.24);
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+.wa-float:hover {
+  background: #178a45;
+  transform: translateY(-2px);
+}
+
+.wa-float:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .wa-float {
+    right: 14px;
+    width: 50px;
+    height: 50px;
+  }
+
+  /* Clear of the portal's bottom tabs. */
+  body:has(.atlas-tabs) .wa-float {
+    bottom: calc(var(--tabs-h, 60px) + 14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-float {
+    transition: none;
+  }
+}
+
+@media print {
+  .wa-float,
+  .cur-toggle {
+    display: none;
+  }
+}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useCurrency } from "@/components/Currency";
 
 // Lagos as squares: each location's area is proportional to its price per m².
 // `layout` comes from layoutCartogram() in lib/plot.js (computed on the server).
@@ -9,6 +10,7 @@ export default function SqmCartogram({ layout, onNavy = true }) {
   const squares = layout?.squares || [];
   const lead = squares.reduce((best, item) => (!best || item.priceValue > best.priceValue ? item : best), null);
   const [activeId, setActiveId] = useState(null);
+  const { money, relabel } = useCurrency();
   const active = squares.find((item) => item.id === activeId) || lead;
   if (!squares.length) return null;
 
@@ -23,7 +25,7 @@ export default function SqmCartogram({ layout, onNavy = true }) {
               href={item.href}
               className={`sq-carto-plot ${isActive ? "active" : ""}`}
               style={{ animationDelay: `${index * 70}ms` }}
-              aria-label={`${item.name}: ${item.priceLabel}, ${item.confidenceLevel} confidence`}
+              aria-label={`${item.name}: ${relabel(item.priceLabel)}, ${item.confidenceLevel} confidence`}
               onMouseEnter={() => setActiveId(item.id)}
               onFocus={() => setActiveId(item.id)}
             >
@@ -45,7 +47,7 @@ export default function SqmCartogram({ layout, onNavy = true }) {
               {item.side >= 64 ? (
                 <g className="sq-carto-price">
                   <rect x={item.x + item.side / 2 - 31} y={item.y + item.side / 2 - 11} width="62" height="22" />
-                  <text x={item.x + item.side / 2} y={item.y + item.side / 2 + 4.5} textAnchor="middle">{item.priceShort}</text>
+                  <text x={item.x + item.side / 2} y={item.y + item.side / 2 + 4.5} textAnchor="middle">{money(item.priceValue)}</text>
                 </g>
               ) : null}
             </Link>
@@ -59,7 +61,7 @@ export default function SqmCartogram({ layout, onNavy = true }) {
         </div>
         <div>
           <span>Price / m²</span>
-          <strong className="sq-fig">{active.priceShort}</strong>
+          <strong className="sq-fig">{money(active.priceValue)}</strong>
         </div>
         <div>
           <span>Based on</span>

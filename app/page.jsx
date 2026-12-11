@@ -6,13 +6,14 @@ import SqmCartogram from "@/components/SqmCartogram";
 import BudgetScale from "@/components/BudgetScale";
 import PlotCard from "@/components/PlotCard";
 import ConfidenceLegend from "@/components/ConfidenceLegend";
+import { Money, Relabel } from "@/components/Currency";
 import Distribution from "@/components/Distribution";
 import { getListingStats } from "@/lib/listingStats";
 import { getLandListings } from "@/lib/listingStore";
 import { getNeighborhoods } from "@/lib/neighborhoodStore";
 import { confidenceLegend, confidenceLevel, confidencePattern, confidenceScore } from "@/lib/metrics";
 import { areaPhoto, photo, photoCredits } from "@/lib/photos";
-import { formatNaira, layoutCartogram, priceBasisLabel } from "@/lib/plot";
+import { layoutCartogram, priceBasisLabel } from "@/lib/plot";
 import { loadMarket } from "@/lib/landBible";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +53,8 @@ export default async function LandingPage() {
         href: `/locations/${neighborhood.id}`,
         photo: areaPhoto(neighborhood.id)?.src || null,
         price: cleanPriceLabel(market.priceLabel).replace("/m² est.", "").replace("/m²", ""),
+        // Naira prices are converted from the figure itself, not from its rounded label.
+        naira: market.trendCurrency !== "USD" ? market.priceValue : 0,
         basis: priceBasisLabel(market),
         estates: market.estateSummary?.total ?? "—",
         score,
@@ -114,9 +117,9 @@ export default async function LandingPage() {
         <div className="cw-container">
           {priciest && cheapest ? (
             <p className="land-statement">
-              Across the locations we track, land averages <b>{formatNaira(avgPrice)} per m²</b>.{" "}
-              <Link href={priciest.href}>{priciest.name}</Link> is the most expensive at {priciest.priceShort}, and{" "}
-              <Link href={cheapest.href}>{cheapest.name}</Link> is the lowest at {cheapest.priceShort}.{" "}
+              Across the locations we track, land averages <b><Money value={avgPrice} /> per m²</b>.{" "}
+              <Link href={priciest.href}>{priciest.name}</Link> is the most expensive at <Money value={priciest.priceValue} />, and{" "}
+              <Link href={cheapest.href}>{cheapest.name}</Link> is the lowest at <Money value={cheapest.priceValue} />.{" "}
               {developing} of {estates.length} estates are still being built out.
             </p>
           ) : null}
@@ -141,7 +144,7 @@ export default async function LandingPage() {
                         <span><strong>{row.name}</strong><small>{row.area}</small></span>
                       </Link>
                     </th>
-                    <td className="sq-fig">{row.price}</td>
+                    <td className="sq-fig">{row.naira ? <Money value={row.naira} /> : <Relabel>{row.price}</Relabel>}</td>
                     <td className="sq-fig">{row.basis}</td>
                     <td className="sq-fig">{row.estates}</td>
                     <td>
@@ -272,7 +275,6 @@ function buildPricedLocations(marketProfiles) {
         href: `/locations/${neighborhood.id}`,
         priceValue: market.priceValue,
         priceLabel: cleanPriceLabel(market.priceLabel),
-        priceShort: formatNaira(market.priceValue),
         basisLabel: priceBasisLabel(market),
         confidence: score,
         confidenceLevel: confidenceLevel(score),

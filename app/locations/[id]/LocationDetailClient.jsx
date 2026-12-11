@@ -12,7 +12,7 @@ import { SourcePill } from "@/components/Pills";
 import { confidenceLevel, confidencePattern, confidenceScore, formatDate } from "@/lib/metrics";
 import { againstMedianText } from "@/lib/listingMath";
 import { areaPhoto, photoCredits } from "@/lib/photos";
-import { formatNaira } from "@/lib/plot";
+import { useCurrency } from "@/components/Currency";
 
 export default function LocationDetailClient({ neighborhood, neighborhoods = [], market, areaStats = null, resources = [], locationListings = [], pricedLocations = [], isAdmin = false }) {
   const [record, setRecord] = useState(neighborhood);
@@ -65,7 +65,9 @@ export default function LocationDetailClient({ neighborhood, neighborhoods = [],
   }
 
   const hasPrice = Boolean(market && Number(market.priceValue) > 0);
-  const priceText = hasPrice ? perSqmAmount(market.priceLabel) : null;
+  const { money, relabel } = useCurrency();
+  // Converted from the figure itself where there is one, not from its rounded label.
+  const priceText = !hasPrice ? null : market.trendCurrency !== "USD" ? money(market.priceValue) : perSqmAmount(market.priceLabel);
   const growthText = market?.annualGrowthLabel && market.annualGrowthLabel !== "N/A" ? market.annualGrowthLabel.replace("~", "") : null;
   const estateTotal = market?.estateSummary?.total || 0;
   const landText = mappedLand(market?.totalLandLabel);
@@ -89,7 +91,7 @@ export default function LocationDetailClient({ neighborhood, neighborhoods = [],
     } : null,
     landText ? { label: "Land mapped", value: landText } : null,
     market ? { label: "Price basis", value: market.asOfLabel || market.meta?.pricing_date } : null,
-    fromAsking ? { label: "Middle half of asking prices", value: `${formatNaira(areaStats.lowerQuartile)} to ${formatNaira(areaStats.upperQuartile)} per m²` } : null,
+    fromAsking ? { label: "Middle half of asking prices", value: `${money(areaStats.lowerQuartile)} to ${money(areaStats.upperQuartile)} per m²` } : null,
     record.intelligence?.redFlags?.[0] ? { label: "Main risk flag", value: record.intelligence.redFlags[0] } : null,
     { label: "Last reviewed", value: `${formatDate(record.metadata?.lastReviewed)}${record.metadata?.reviewedBy ? ` by ${record.metadata.reviewedBy}` : ""}` }
   ].filter((fact) => fact && fact.value);
@@ -258,8 +260,8 @@ export default function LocationDetailClient({ neighborhood, neighborhoods = [],
                       <Link href={`/estates/${toEstateSlug(estate.id)}`}>{estate.name} <ArrowRight size={14} aria-hidden="true" /></Link>
                       {estate.location_label ? <small>{estate.location_label}</small> : null}
                     </th>
-                    <td className="sq-fig">{perSqmLabel(estate.current_estimated_price_label || estate.current_price_label) || "Contact for pricing"}</td>
-                    <td className="sq-fig">{perSqmLabel(estate.current_price_label) || "Contact for pricing"}</td>
+                    <td className="sq-fig">{relabel(perSqmLabel(estate.current_estimated_price_label || estate.current_price_label)) || "Contact for pricing"}</td>
+                    <td className="sq-fig">{relabel(perSqmLabel(estate.current_price_label)) || "Contact for pricing"}</td>
                     <td className="sq-fig">{mappedLand(estate.total_land_label) || "Not mapped"}</td>
                     <td>{estate.primary_use || "Mixed use"}</td>
                     <td>{estate.status || "Unknown"}</td>
@@ -458,6 +460,7 @@ function FactList({ facts }) {
 
 // Every year of the trend as a table, with the projected years grouped and named.
 function YearTable({ points }) {
+  const { relabel } = useCurrency();
   const projectedCount = points.filter((point) => point.projected).length;
   const pastCount = points.length - projectedCount;
   return (
@@ -479,7 +482,7 @@ function YearTable({ points }) {
           <tr>
             {points.map((point) => (
               <td key={point.year} className={[point.projected ? "is-projected" : "", point.current ? "is-current" : ""].join(" ").trim()}>
-                {point.label || point.value}
+                {relabel(point.label) || point.value}
               </td>
             ))}
           </tr>

@@ -14,7 +14,11 @@ import "./styles/listings.css";
 import "./styles/landing.css";
 import "./styles/responsive.css";
 import "./styles/atlas.css";
-import "./styles/desk.css";
+import { cookies } from "next/headers";
+import { CurrencyProvider } from "@/components/Currency";
+import WhatsAppButton from "@/components/WhatsAppButton";
+import { getUsdNgnRate } from "@/lib/fx";
+import { CURRENCY_COOKIE } from "@/lib/money";
 
 export const metadata = {
   title: "Squaremeter by CW — Lagos land intelligence",
@@ -26,7 +30,11 @@ export const viewport = {
   initialScale: 1
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // The visitor's currency and today's rate, so the first page already shows
+  // prices their way. Without a rate everything stays in naira.
+  const chosen = (await cookies()).get(CURRENCY_COOKIE)?.value;
+  const fx = await getUsdNgnRate().catch(() => null);
   return (
     <html lang="en">
       <head>
@@ -44,7 +52,11 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
       </head>
       <body>
-        {children}
+        <CurrencyProvider initial={chosen} rate={fx?.rate || 0} asOf={fx?.asOf || null}>
+          {children}
+        </CurrencyProvider>
+        {/* WHATSAPP_NUMBER: the CW line in international form, e.g. 2348012345678. */}
+        <WhatsAppButton number={process.env.WHATSAPP_NUMBER} />
       </body>
     </html>
   );

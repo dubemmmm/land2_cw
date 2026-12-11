@@ -3,6 +3,7 @@ import { Map, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { requirePortalPage } from "@/lib/auth";
 import ConfidenceLegend from "@/components/ConfidenceLegend";
+import { Money, Relabel } from "@/components/Currency";
 import { getDashboardData } from "@/lib/dashboardStore";
 import { loadMarket } from "@/lib/landBible";
 import { getNeighborhoods } from "@/lib/neighborhoodStore";
@@ -113,7 +114,7 @@ export default async function DashboardPage() {
                             <span className="brief-price-bar" aria-hidden="true">
                               {row.share ? <i style={{ width: `${row.share}%` }} /> : null}
                             </span>
-                            <span className="sq-fig">{row.price}</span>
+                            <span className="sq-fig">{row.naira ? <Money value={row.naira} /> : <Relabel>{row.price}</Relabel>}</span>
                           </td>
                           <td className="sq-fig">{row.basis}</td>
                           <td>
@@ -264,6 +265,7 @@ function buildPriceRows(marketProfiles) {
       name: neighborhood.name,
       href: `/locations/${neighborhood.id}`,
       price: cleanPriceLabel(market.priceLabel).replace("/m² est.", "").replace("/m²", "") || "Under review",
+      naira: naira(market),
       share: top ? Math.round((naira(market) / top) * 100) : 0,
       basis: priceBasisLabel(market),
       score,

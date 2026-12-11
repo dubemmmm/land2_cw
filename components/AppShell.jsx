@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AccountBadge from "@/components/AccountBadge";
 import CommandBar from "@/components/CommandBar";
+import { CurrencyToggle } from "@/components/Currency";
 import { getAdminSession } from "@/lib/auth";
 import { Compass, Database, FileText, LayoutDashboard, ListChecks, Radio, Users } from "lucide-react";
 
@@ -11,7 +12,7 @@ const items = [
   { href: "/signals", key: "signals", label: "Signals", icon: Radio },
   // Pages only the CW admin can open; buyers and agents are not shown them.
   // `barOnly` keeps an entry out of the phone tabs, which have room for six.
-  { href: "/data/listings", key: "desk", label: "Listings desk", icon: ListChecks, adminOnly: true, barOnly: true },
+  { href: "/data/listings", key: "desk", label: "Listings sync", icon: ListChecks, adminOnly: true, barOnly: true },
   { href: "/data", key: "data", label: "Data", icon: Database, adminOnly: true, alsoOnPhone: ["desk"] },
   { href: "/admin/accounts", key: "accounts", label: "Accounts", icon: Users, adminOnly: true }
 ];
@@ -38,6 +39,7 @@ export default async function AppShell({ active, bleed = false, children }) {
           ))}
         </nav>
         <div className="atlas-tools">
+          <CurrencyToggle />
           <CommandBar variant="bar" />
           {admin ? <Link className="atlas-admin" href="/admin/login" title="Signed in as CW admin">Admin</Link> : null}
           <AccountBadge variant="rail" />

@@ -1,17 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ExternalLink, MessageCircle, Pencil, Phone } from "lucide-react";
+import { ArrowRight, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import PlotCard from "@/components/PlotCard";
 import { getPortalSession, requirePortalPage } from "@/lib/auth";
-import { againstMedian, againstMedianText } from "@/lib/listingMath";
+import { againstMedianText } from "@/lib/listingMath";
 import { getAreaStats } from "@/lib/listingStats";
-import { getListingFields } from "@/lib/listingFieldStore";
-import { formatValue } from "@/lib/listingFields";
 import { getLandListing, getLandListings } from "@/lib/listingStore";
 import { formatDate } from "@/lib/metrics";
 import { areaPhoto, photo, photoCredits } from "@/lib/photos";
-import { formatNaira, formatSqm, headlinePrice, quotedPrice, realPhoto } from "@/lib/plot";
+import { formatSqm, realPhoto } from "@/lib/plot";
+import { AreaSentence, FxNote, PriceSentence } from "./PriceSentences";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +23,8 @@ export async function generateMetadata({ params }) {
 
 export default async function ListingPage({ params }) {
   const { id } = await params;
-  const { admin } = await requirePortalPage(`/listings/${id}`);
-  const listing = await getLandListing(id, { includeDrafts: Boolean(admin) });
+  await requirePortalPage(`/listings/${id}`);
+  const listing = await getLandListing(id);
   if (!listing) notFound();
 
   const area = await getAreaStats(listing.neighborhoodId);
@@ -35,7 +34,6 @@ export default async function ListingPage({ params }) {
   const own = realPhoto(listing.photos);
   const morePhotos = listing.photos.filter((src) => src !== own && realPhoto([src]));
   const view = own ? null : areaPhoto(listing.neighborhoodId, 1920) || photo("skyline", 1920);
-  const price = headlinePrice(listing);
   const digits = listing.agentPhone.replace(/\D/g, "");
   const facts = [
     { label: "Plot size", value: listing.sizeSqm ? `${formatSqm(listing.sizeSqm)} m²` : "Not given as a single plot size" },
@@ -43,14 +41,9 @@ export default async function ListingPage({ params }) {
     { label: "Offer", value: listing.offerType },
     { label: "Title document", value: listing.titleDocument || "Not stated in the listing" },
     listing.estate ? { label: "Estate or district", value: listing.estate } : null,
-    listing.address ? { label: "Address", value: listing.address } : null,
     listing.listingStatus !== "Available" ? { label: "Status", value: listing.listingStatus } : null,
     { label: "Listed", value: formatDate(listing.listedAt) },
-    listing.sourceId ? { label: "Reference", value: listing.sourceId } : null,
-    // Details CW staff have added and chosen to show to buyers.
-    ...(await getListingFields())
-      .filter((field) => field.showToBuyers && listing.custom[field.id] != null)
-      .map((field) => ({ label: field.label, value: formatValue(field, listing.custom[field.id]) }))
+    listing.sourceId ? { label: "Reference", value: listing.sourceId } : null
   ].filter(Boolean);
 
   return (
@@ -67,9 +60,6 @@ export default async function ListingPage({ params }) {
             <p className="cw-lede">{[listing.neighborhoodName, listing.estate, listing.landUse].filter(Boolean).join(" · ")}</p>
           </div>
           <div className="focus-head-actions">
-            {admin ? (
-              <Link className="cw-btn cw-btn-soft cw-btn-sm" href={`/data/listings?open=${listing.id}`}><Pencil size={15} /> Edit</Link>
-            ) : null}
             {listing.sourceUrl ? (
               <a className="cw-btn cw-btn-navy cw-btn-sm" href={listing.sourceUrl} target="_blank" rel="noreferrer">
                 View on cwlagos.com <ExternalLink size={15} />
@@ -92,15 +82,10 @@ export default async function ListingPage({ params }) {
         ) : null}
 
         <p className="focus-statement">
-          <PriceSentence listing={listing} price={price} />{" "}
+          <PriceSentence listing={listing} />{" "}
           <AreaSentence listing={listing} area={area} />
         </p>
-        {listing.converted ? (
-          <p className="focus-note listing-detail-note">
-            The seller lists this at {quotedPrice(listing)}. Naira figures use ₦{new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(listing.fxRate)} to
-            the dollar{listing.fxAsOf ? `, the published rate of ${formatDate(listing.fxAsOf)}` : ""}, and move with the exchange rate. <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">Rates by Exchange Rate API</a>.
-          </p>
-        ) : null}
+        <FxNote listing={listing} />
 
         <div className="focus-split listing-detail-split">
           <section>
@@ -151,38 +136,4 @@ export default async function ListingPage({ params }) {
       </div>
     </AppShell>
   );
-}
-
-function PriceSentence({ listing, price }) {
-  const size = listing.sizeSqm ? <>{formatSqm(listing.sizeSqm)} m² </> : null;
-  const place = <>in {listing.neighborhoodName}</>;
-  if (!price.value) return <>This {size}plot {place} has no price on the listing.</>;
-  if (listing.offerType === "Lease") {
-    return <>This {size}plot {place} is offered on lease at <b className="sq-fig">{price.value}</b>.</>;
-  }
-  if (listing.priceBasis === "unknown") {
-    return <>This {size}plot {place} is quoted at <b className="sq-fig">{price.value}</b>, without saying whether that is for the whole plot or per m².</>;
-  }
-  const venture = listing.offerType === "Joint venture";
-  return (
-    <>
-      This {size}plot {place} is {venture ? "offered as a joint venture, valued at" : "offered at"} <b className="sq-fig">{price.value}</b>
-      {listing.askingPrice && listing.pricePerSqm ? <>, or <b className="sq-fig">{formatNaira(listing.pricePerSqm)} per m²</b></> : null}.
-    </>
-  );
-}
-
-function AreaSentence({ listing, area }) {
-  if (!area?.median) {
-    return area?.count
-      ? <>There are too few priced listings in {listing.neighborhoodName} to give a median asking price.</>
-      : null;
-  }
-  const basis = <>the median asking price of {formatNaira(area.median)} per m² across {area.pricedCount} {listing.neighborhoodName} listings</>;
-  const diff = againstMedian(listing, area.median);
-  if (diff === null) {
-    return <>For comparison, the median asking price across {area.pricedCount} {listing.neighborhoodName} listings for sale is {formatNaira(area.median)} per m².</>;
-  }
-  if (Math.abs(diff) < 3) return <>That is in line with {basis}.</>;
-  return <>That is {Math.abs(diff)}% {diff > 0 ? "above" : "below"} {basis}.</>;
 }

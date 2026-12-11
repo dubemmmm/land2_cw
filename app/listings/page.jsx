@@ -14,7 +14,7 @@ export default async function ListingsPage({ searchParams }) {
   await requirePortalPage(query ? `/listings?${query}` : "/listings");
   const admin = await getAdminSession();
   const [listings, stats, neighborhoods] = await Promise.all([
-    getLandListings({ includeDrafts: Boolean(admin), summary: true }),
+    getLandListings({ summary: true }),
     getListingStats(),
     getNeighborhoods()
   ]);

@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import BudgetScale from "@/components/BudgetScale";
 import PlotGlyph from "@/components/PlotGlyph";
 import PriceTrace from "@/components/PriceTrace";
+import { useCurrency } from "@/components/Currency";
 import { formatDate } from "@/lib/metrics";
 import { areaPhoto, photoCredits } from "@/lib/photos";
 
@@ -19,6 +20,9 @@ export default function EstateDetailClient({ estate, resources = [], pricedLocat
   const [selectedYear, setSelectedYear] = useState(maxYear);
   const [plotSize, setPlotSize] = useState(600);
   const [holdingYears, setHoldingYears] = useState(5);
+  const { money, relabel } = useCurrency();
+  // Estates priced in dollars stay in dollars; naira ones follow the visitor's choice.
+  const show = (value) => (estate.trendCurrency === "USD" || !Number.isFinite(Number(value)) ? formatMoney(value, estate.trendCurrency) : money(value));
   const selectedPoint = estate.trend?.find((point) => point.year === Number(selectedYear));
   const currentPoint = estate.trend?.find((point) => point.current || point.year === currentYear);
   const calculator = useMemo(() => {
@@ -37,7 +41,7 @@ export default function EstateDetailClient({ estate, resources = [], pricedLocat
   const hasTrend = trend.length > 1;
   const lead = areaPhoto(estate.parentSlug, 1920);
   const hasPrice = Number(estate.priceValue) > 0;
-  const priceText = hasPrice ? String(estate.priceLabel || "").replace(/\s*\/\s*sqm.*$/i, "") : null;
+  const priceText = !hasPrice ? null : estate.trendCurrency !== "USD" ? money(estate.priceValue) : String(estate.priceLabel || "").replace(/\s*\/\s*sqm.*$/i, "");
   const growthText = estate.annualGrowthLabel && estate.annualGrowthLabel !== "N/A" ? estate.annualGrowthLabel.replace("~", "") : null;
   const landText = mappedLand(estate.totalLandLabel);
   const statusText = estate.status && estate.status !== "Unknown" ? estate.status.toLowerCase() : null;
@@ -55,7 +59,7 @@ export default function EstateDetailClient({ estate, resources = [], pricedLocat
     { label: "Mapped land", value: landText || "Not mapped" },
     { label: "Neighbourhood", value: <Link className="focus-fact-link" href={`/locations/${estate.parentSlug}`}>{estate.parentName}</Link> },
     estate.lga && estate.lga !== estate.parentName ? { label: "Local government", value: estate.lga } : null,
-    { label: `${estate.sourcePriceYear} source price`, value: String(estate.sourcePriceLabel || "N/A").replace(/\/\s*sqm/i, "/m²") }
+    { label: `${estate.sourcePriceYear} source price`, value: relabel(String(estate.sourcePriceLabel || "N/A").replace(/\/\s*sqm/i, "/m²")) }
   ].filter((fact) => fact && fact.value);
 
   return (
@@ -127,7 +131,7 @@ export default function EstateDetailClient({ estate, resources = [], pricedLocat
               </div>
               <div className="estate-year">
                 <p className="estate-year-readout">
-                  <b className="sq-fig">{selectedYear}: {formatMoney(selectedPoint?.value, estate.trendCurrency)} per m²</b>
+                  <b className="sq-fig">{selectedYear}: {show(selectedPoint?.value)} per m²</b>
                   <span>{selectedKind}</span>
                 </p>
                 <input
@@ -173,15 +177,15 @@ export default function EstateDetailClient({ estate, resources = [], pricedLocat
           <dl className="estate-calc-results">
             <div>
               <dt>Estimated value today</dt>
-              <dd className="sq-fig">{formatMoney(calculator.currentValue, estate.trendCurrency)}</dd>
+              <dd className="sq-fig">{show(calculator.currentValue)}</dd>
             </div>
             <div className="is-key">
               <dt>Projected value in {calculator.targetYear}</dt>
-              <dd className="sq-fig">{formatMoney(calculator.projectedValue, estate.trendCurrency)}</dd>
+              <dd className="sq-fig">{show(calculator.projectedValue)}</dd>
             </div>
             <div>
               <dt>Projected gain</dt>
-              <dd className="sq-fig">{formatMoney(calculator.gain, estate.trendCurrency)}</dd>
+              <dd className="sq-fig">{show(calculator.gain)}</dd>
             </div>
             <div>
               <dt>Return over the period</dt>
@@ -229,7 +233,7 @@ export default function EstateDetailClient({ estate, resources = [], pricedLocat
                     <th scope="row">
                       <Link href={`/estates/${item.slug}`}>{item.name} <ArrowRight size={14} aria-hidden="true" /></Link>
                     </th>
-                    <td className="sq-fig">{String(item.priceLabel || "").replace(/\/\s*sqm/i, "/m²")}</td>
+                    <td className="sq-fig">{relabel(String(item.priceLabel || "").replace(/\/\s*sqm/i, "/m²"))}</td>
                     <td className="sq-fig">{item.annualGrowthLabel === "N/A" ? "—" : item.annualGrowthLabel}</td>
                     <td className="sq-fig">{mappedLand(item.landLabel) || "Not mapped"}</td>
                     <td>{item.primaryUse}</td>
@@ -276,6 +280,7 @@ function FactList({ facts }) {
 
 // Every year of the trend as a table, with the projected years grouped and named.
 function YearTable({ points, selectedYear }) {
+  const { relabel } = useCurrency();
   const projectedCount = points.filter((point) => point.projected).length;
   const pastCount = points.length - projectedCount;
   const cellClass = (point) => [
@@ -301,7 +306,7 @@ function YearTable({ points, selectedYear }) {
         <tbody>
           <tr>
             {points.map((point) => (
-              <td key={point.year} className={cellClass(point)}>{point.label || point.value}</td>
+              <td key={point.year} className={cellClass(point)}>{relabel(point.label) || point.value}</td>
             ))}
           </tr>
         </tbody>

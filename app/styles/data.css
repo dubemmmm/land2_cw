@@ -786,3 +786,190 @@
 .data-listing-table .cw-select {
   min-width: 132px;
 }
+
+/* ---------- Listings sync: what the last copy from Airtable did ---------- */
+.sync-page {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.sync-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.sync-head h1 {
+  margin: 0 0 8px;
+  font: 600 30px/1.15 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+
+.sync-head p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.sync-head .cw-btn {
+  flex: none;
+}
+
+.sync-spin {
+  animation: sync-spin 900ms linear infinite;
+}
+
+@keyframes sync-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sync-alert {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #e3c9a0;
+  border-radius: 8px;
+  background: #fdf6ea;
+  color: #5c3d0c;
+}
+
+.sync-progress {
+  min-height: 22px;
+  margin: 0 0 8px;
+  color: var(--accent-600);
+  font-weight: 500;
+}
+
+.sync-figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 32px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card, #fff);
+}
+
+.sync-figures > div {
+  min-width: 0;
+  padding: 16px 18px;
+  border-left: 1px solid var(--line);
+}
+
+.sync-figures > div:first-child {
+  border-left: 0;
+}
+
+.sync-figures dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sync-figures dd {
+  margin: 6px 0 2px;
+  font: 600 20px/1.25 var(--font-sans);
+}
+
+.sync-figures small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sync-section {
+  margin-bottom: 32px;
+}
+
+.sync-section h2 {
+  margin: 0 0 6px;
+  font: 600 18px/1.3 var(--font-sans);
+}
+
+.sync-section h2 span {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.sync-section p {
+  max-width: 70ch;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.sync-table-wrap {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card, #fff);
+}
+
+.sync-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.sync-table th,
+.sync-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sync-table th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.sync-table td:first-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sync-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sync-empty {
+  max-width: 66ch;
+  padding: 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+}
+
+.sync-foot {
+  max-width: 76ch;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .sync-head {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sync-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sync-figures > div:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .sync-figures > div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sync-spin {
+    animation: none;
+  }
+}

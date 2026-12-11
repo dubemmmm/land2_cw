@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { STANDARD_PLOT, formatNaira, formatSqm } from "@/lib/plot";
+import { useCurrency } from "@/components/Currency";
+import { formatNaira, formatUsd } from "@/lib/money";
+import { STANDARD_PLOT, formatSqm } from "@/lib/plot";
 
-const MIN = 50e6;
-const MAX = 2e9;
-const STEP = 10e6;
+// The slider's range in each currency, so both run over round figures.
+const SCALES = {
+  NGN: { min: 50e6, max: 2e9, step: 10e6, start: 500e6, ticks: [0, 5e8, 1e9, 1.5e9, 2e9], fewTicks: [0, 1e9, 2e9], zero: "₦0", format: formatNaira, name: "naira" },
+  USD: { min: 50e3, max: 1.5e6, step: 10e3, start: 350e3, ticks: [0, 5e5, 1e6, 1.5e6], fewTicks: [0, 75e4, 1.5e6], zero: "$0", format: formatUsd, name: "US dollars" }
+};
 const SERIES = ["var(--navy)", "var(--accent)", "var(--blue)", "var(--amber)", "var(--muted)", "var(--navy-300)"];
 const M = { top: 20, right: 20, bottom: 34, left: 54 };
 
@@ -15,7 +19,13 @@ const M = { top: 20, right: 20, bottom: 34, left: 54 };
 export default function BudgetScale({ items, initial = 500e6 }) {
   const wrapRef = useRef(null);
   const [width, setWidth] = useState(720);
-  const [budget, setBudget] = useState(initial);
+  const { currency, rate } = useCurrency();
+  const scale = SCALES[currency] || SCALES.NGN;
+  const { min: MIN, max: MAX, step: STEP, format } = scale;
+  // One budget is kept per currency, in that currency.
+  const [budgets, setBudgets] = useState({ NGN: initial, USD: SCALES.USD.start });
+  const budget = budgets[currency] ?? scale.start;
+  const setBudget = (value) => setBudgets((held) => ({ ...held, [currency]: value }));
   const [hoverId, setHoverId] = useState(null);
 
   useEffect(() => {
@@ -28,12 +38,14 @@ export default function BudgetScale({ items, initial = 500e6 }) {
     return () => observer.disconnect();
   }, []);
 
+  // Prices per m² in the currency on show.
+  const perUnit = currency === "USD" && rate ? rate : 1;
   const series = useMemo(
     () => items
       .filter((item) => Number(item.priceValue) > 0)
       .sort((a, b) => a.priceValue - b.priceValue)
-      .map((item, index) => ({ ...item, color: SERIES[index % SERIES.length] })),
-    [items]
+      .map((item, index) => ({ ...item, priceValue: item.priceValue / perUnit, color: SERIES[index % SERIES.length] })),
+    [items, perUnit]
   );
   if (!series.length) return null;
 
@@ -44,7 +56,7 @@ export default function BudgetScale({ items, initial = 500e6 }) {
   const yMax = Math.ceil(MAX / series[0].priceValue / yStep) * yStep;
   const x = (value) => M.left + (value / MAX) * plotW;
   const y = (sqm) => M.top + plotH - (sqm / yMax) * plotH;
-  const xTicks = width < 520 ? [0, 1e9, 2e9] : [0, 5e8, 1e9, 1.5e9, 2e9];
+  const xTicks = width < 520 ? scale.fewTicks : scale.ticks;
   const yTicks = Array.from({ length: Math.round(yMax / yStep) + 1 }, (_, i) => i * yStep);
   const rows = series.map((item) => ({ ...item, sqm: budget / item.priceValue })).sort((a, b) => b.sqm - a.sqm);
   const percent = ((budget - MIN) / (MAX - MIN)) * 100;
@@ -53,7 +65,7 @@ export default function BudgetScale({ items, initial = 500e6 }) {
     <div className="sq-budget">
       <div className="sq-budget-chart" ref={wrapRef}>
         <svg width={width} height={height} role="img"
-          aria-label={`Land bought for ${formatNaira(budget)}: ${rows.map((row) => `${row.name} ${formatSqm(row.sqm)} square metres`).join(", ")}`}>
+          aria-label={`Land bought for ${format(budget)}: ${rows.map((row) => `${row.name} ${formatSqm(row.sqm)} square metres`).join(", ")}`}>
           {yTicks.map((tick) => (
             <g key={tick}>
               <line className="sq-budget-grid" x1={M.left} x2={width - M.right} y1={y(tick)} y2={y(tick)} />
@@ -63,7 +75,7 @@ export default function BudgetScale({ items, initial = 500e6 }) {
           {xTicks.map((tick) => (
             <text key={tick} className="sq-budget-tick" x={x(tick)} y={height - 10}
               textAnchor={tick === 0 ? "start" : tick === MAX ? "end" : "middle"}>
-              {tick === 0 ? "₦0" : formatNaira(tick)}
+              {tick === 0 ? scale.zero : format(tick)}
             </text>
           ))}
           <text className="sq-budget-axis" x={M.left} y={12}>m² of land</text>
@@ -91,8 +103,8 @@ export default function BudgetScale({ items, initial = 500e6 }) {
           max={MAX}
           step={STEP}
           value={budget}
-          aria-label="Budget in naira"
-          aria-valuetext={formatNaira(budget)}
+          aria-label={`Budget in ${scale.name}`}
+          aria-valuetext={format(budget)}
           style={{ marginLeft: M.left + (MIN / MAX) * plotW - 9, width: plotW * ((MAX - MIN) / MAX) + 18, "--fill": `${percent}%` }}
           onChange={(event) => setBudget(Number(event.target.value))}
         />
@@ -100,7 +112,7 @@ export default function BudgetScale({ items, initial = 500e6 }) {
 
       <div className="sq-budget-panel">
         <p className="sq-budget-label">Budget</p>
-        <p className="sq-budget-amount sq-fig">{formatNaira(budget)}</p>
+        <p className="sq-budget-amount sq-fig">{format(budget)}</p>
         <table className="sq-budget-table">
           <thead>
             <tr>
@@ -124,8 +136,8 @@ export default function BudgetScale({ items, initial = 500e6 }) {
         </table>
         <p className="sq-budget-note">
           One standard plot ({STANDARD_PLOT.frontage} m × {STANDARD_PLOT.depth} m) costs about{" "}
-          <b className="sq-fig">{formatNaira(series[0].priceValue * STANDARD_PLOT.sqm)}</b> in {series[0].name} and{" "}
-          <b className="sq-fig">{formatNaira(series.at(-1).priceValue * STANDARD_PLOT.sqm)}</b> in {series.at(-1).name}.
+          <b className="sq-fig">{format(series[0].priceValue * STANDARD_PLOT.sqm)}</b> in {series[0].name} and{" "}
+          <b className="sq-fig">{format(series.at(-1).priceValue * STANDARD_PLOT.sqm)}</b> in {series.at(-1).name}.
         </p>
       </div>
     </div>

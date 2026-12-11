@@ -5,7 +5,9 @@ import { LayoutGrid, List, Map as MapIcon, Search, SlidersHorizontal, X } from "
 import { useEffect, useMemo, useRef, useState } from "react";
 import { againstMedian } from "@/lib/listingMath";
 import { photo as stockPhoto } from "@/lib/photos";
-import { STANDARD_PLOT, formatNaira, formatSqm, headlinePrice, plotOutline, quotedPrice, realPhoto } from "@/lib/plot";
+import { rateText, useCurrency } from "@/components/Currency";
+import { formatUsd } from "@/lib/money";
+import { STANDARD_PLOT, formatSqm, headlinePrice, plotOutline, quotedPrice, realPhoto } from "@/lib/plot";
 
 const PAGE_SIZE = 18;
 
@@ -27,6 +29,8 @@ function standIn(id) {
 const landUses = ["Residential", "Commercial", "Mixed-use", "Industrial"];
 // The budget slider's stops. The last one means no limit.
 const BUDGETS = [50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000, 10000, 0].map((millions) => millions * 1_000_000);
+// The same slider in dollars, so its stops are round figures there too.
+const USD_BUDGETS = [25, 50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 10000, 0].map((thousands) => thousands * 1000);
 // Sizes in the terms Lagos buyers use: a standard plot is 648 m².
 const SIZES = [
   { id: "small", label: "Up to 1 plot", hint: "under 700 m²", from: 0, to: 700 },
@@ -64,7 +68,11 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
   }, [areas, mine]);
   const placeById = useMemo(() => new Map(places.map((item) => [item.id, item])), [places]);
   const current = placeById.get(area) || null;
-  const budget = BUDGETS[budgetStop];
+  const { currency, rate, money } = useCurrency();
+  const inDollars = currency === "USD" && rate > 0;
+  // The budget is compared in naira whichever currency it was chosen in.
+  const budget = inDollars ? USD_BUDGETS[budgetStop] * rate : BUDGETS[budgetStop];
+  const budgetText = inDollars ? formatUsd(USD_BUDGETS[budgetStop]) : money(budget);
   const sizeBand = SIZES.find((item) => item.id === size) || null;
 
   const visible = useMemo(() => {
@@ -140,7 +148,7 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
         <div className={`fl-more-filters ${filtersOpen ? "is-open" : ""}`}>
           <section className="fl-block">
             <h2><label htmlFor="fl-budget">Budget</label></h2>
-            <p className="fl-budget-value">{budget ? <>Up to <b>{formatNaira(budget)}</b></> : <b>Any budget</b>}</p>
+            <p className="fl-budget-value">{budget ? <>Up to <b>{budgetText}</b></> : <b>Any budget</b>}</p>
             <input
               id="fl-budget"
               className="fl-range"
@@ -150,10 +158,10 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
               step="1"
               value={budgetStop}
               onChange={(event) => setBudgetStop(Number(event.target.value))}
-              aria-valuetext={budget ? `Up to ${formatNaira(budget)}` : "Any budget"}
+              aria-valuetext={budget ? `Up to ${budgetText}` : "Any budget"}
               style={{ "--fill": `${(budgetStop / (BUDGETS.length - 1)) * 100}%` }}
             />
-            <div className="fl-range-ends"><span>{formatNaira(BUDGETS[0])}</span><span>Any</span></div>
+            <div className="fl-range-ends"><span>{inDollars ? formatUsd(USD_BUDGETS[0]) : money(BUDGETS[0])}</span><span>Any</span></div>
           </section>
 
           <section className="fl-block">
@@ -195,7 +203,7 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
           <p>
             {current
               ? current.median
-                ? <>Most sellers in {current.name} ask around <b>{formatNaira(current.median)} per m²</b>. </>
+                ? <>Most sellers in {current.name} ask around <b>{money(current.median)} per m²</b>. </>
                 : null
               : <>Every plot is drawn to scale, so you can see its size before you read a word. </>}
             {current ? <Link href={`/locations/${current.id}`}>About {current.name}</Link> : null}
@@ -211,7 +219,7 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
         <div className="fl-bar">
           <p role="status">
             <b>{visible.length}</b> {visible.length === 1 ? "plot" : "plots"}
-            {budget ? <> up to {formatNaira(budget)}</> : null}
+            {budget ? <> up to {budgetText}</> : null}
             {filterCount ? <> · <button type="button" className="fl-clear" onClick={clearFilters}>Clear</button></> : null}
           </p>
           <div className="fl-bar-tools">
@@ -266,8 +274,10 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
 
         <p className="fl-foot">
           Prices are what sellers are asking, not what plots sold for. "Typical" is the middle asking price per m² in that area.
-          {fx && mine.some((listing) => listing.converted) ? <> Dollar prices are shown in naira at ₦{new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(fx.rate)} to the dollar{fx.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</> : null}
-          {isAdmin ? <> <Link href="/data/listings?new=1">Add a listing</Link>.</> : null}
+          {inDollars
+            ? <> Naira prices are shown in dollars at {rateText(rate)}{fx?.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</>
+            : fx && mine.some((listing) => listing.converted) ? <> Dollar prices are shown in naira at {rateText(fx.rate)}{fx.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</> : null}
+          {isAdmin ? <> <Link href="/data/listings">Listings sync</Link>.</> : null}
         </p>
       </div>
     </div>
@@ -275,8 +285,8 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
 }
 
 /* ---------- What both views say about a plot ---------- */
-function describe(listing, place) {
-  const price = headlinePrice(listing);
+function describe(listing, place, { money, inDollars }) {
+  const price = headlinePrice(listing, money);
   const diff = againstMedian(listing, place?.median);
   const own = realPhoto(listing.photos);
   const placeholder = own ? null : standIn(listing.id);
@@ -285,7 +295,8 @@ function describe(listing, place) {
     photo: own || placeholder?.src || null,
     placeholder,
     flags: [listing.offerType !== "Sale" ? listing.offerType : "", listing.workflowStatus === "Draft" ? "Draft" : "", listing.listingStatus !== "Available" ? listing.listingStatus : ""].filter(Boolean),
-    perSqm: listing.askingPrice && listing.pricePerSqm ? `${formatNaira(listing.pricePerSqm)} per m²${listing.converted ? ` · quoted ${quotedPrice(listing).split(" ")[0]}` : ""}` : "",
+    // A dollar listing shown in naira also says what the seller quoted; in dollars it already does.
+    perSqm: listing.askingPrice && listing.pricePerSqm ? `${money(listing.pricePerSqm)} per m²${listing.converted && !inDollars ? ` · quoted ${quotedPrice(listing).split(" ")[0]}` : ""}` : "",
     diff,
     verdict: diff === null ? "" : Math.abs(diff) < 3 ? `Typical for ${place.name}` : `${Math.abs(diff)}% ${diff > 0 ? "above" : "below"} typical for ${place.name}`
   };
@@ -303,7 +314,8 @@ function inPlots(sqm) {
 
 /* ---------- A plot as a drawing ---------- */
 function PlotSheet({ listing, place, showArea }) {
-  const { price, photo, placeholder, flags, perSqm, diff, verdict } = describe(listing, place);
+  const { currency, rate, money } = useCurrency();
+  const { price, photo, placeholder, flags, perSqm, diff, verdict } = describe(listing, place, { money, inDollars: currency === "USD" && rate > 0 });
   const where = [showArea ? listing.neighborhoodName : "", listing.estate && listing.estate !== listing.neighborhoodName ? listing.estate : "", listing.landUse].filter(Boolean).join(" · ");
   return (
     <Link className="fl-sheet" href={`/listings/${listing.id}`} prefetch={false}>
@@ -387,7 +399,8 @@ function Meter({ diff }) {
 
 /* ---------- A plot as one line ---------- */
 function PlotRow({ listing, place, showArea }) {
-  const { price, photo, placeholder, flags, perSqm, diff, verdict } = describe(listing, place);
+  const { currency, rate, money } = useCurrency();
+  const { price, photo, placeholder, flags, perSqm, diff, verdict } = describe(listing, place, { money, inDollars: currency === "USD" && rate > 0 });
   const facts = [showArea ? listing.neighborhoodName : listing.estate, listing.sizeSqm ? `${formatSqm(listing.sizeSqm)} m²` : "", listing.landUse, listing.titleDocument].filter(Boolean);
   return (
     <Link className={`fl-row ${photo ? "has-photo" : ""}`} href={`/listings/${listing.id}`} prefetch={false}>

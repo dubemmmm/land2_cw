@@ -5,8 +5,7 @@
   "scripts": {
     "dev": "next dev --webpack -p 4174",
     "build": "next build",
-    "start": "next start -p 4174",
-    "import:listings": "node scripts/import-listings.mjs"
+    "start": "next start -p 4174"
   },
   "dependencies": {
     "better-sqlite3": "^12.11.1",

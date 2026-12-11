@@ -110,13 +110,15 @@ If `data/app.db` is missing, the app recreates it from the seed files.
 
 ### Listings
 
-Listings come from `data/listings.json`, which is built from a CW Lagos export:
+Listings are owned by the CW Airtable base: the "Land" view of the Lagos Properties table. The site copies them and never edits them. To change a plot, change it in Airtable.
 
-```bash
-npm run import:listings -- data/imports/land_listings_2026-11-16.csv
-```
+- `lib/airtableListings.js` turns Airtable rows into listings: it works out whether each price is for the whole plot or per m², files each sub-neighbourhood under one of the site's locations, and lists the rows it could not use.
+- `lib/airtableSync.js` writes the plots that are new or changed, removes the ones that left the view, and copies photos into the S3 bucket (Airtable's own image links expire within hours).
+- The sync runs once a day (`vercel.json`, calling `GET /api/sync/airtable` with `CRON_SECRET`) and whenever an admin presses **Sync now** on `/data/listings`. That page also lists the rows left off the site and why.
 
-The import works out whether each price is for the whole plot or per sqm, rolls the export's neighbourhoods into the site's locations, and prints the rows it was unsure of. Correct those in `data/listing-overrides.json` (`{ "<listing id>": { "priceBasis": "total", "sizeSqm": 8000 } }`) and run it again. On its next start the app replaces every imported listing with the new file; listings an admin created or edited are kept.
+Only the columns named in `FIELDS` (`lib/airtableListings.js`) are requested. Address, Contact, Pinpoint and the other internal columns are never fetched, so a new Airtable column stays private until it is added there. Phone numbers and email addresses typed into an overview are removed.
+
+`data/listings.json` is only a starting point for a brand-new database, so the site is not empty before its first sync.
 
 Prices listed in US dollars are shown in naira at the day's rate from open.er-api.com. `USD_NGN_FALLBACK` is used only if that service has never answered.
 
@@ -138,7 +140,8 @@ For Vercel:
   - `ADMIN_PASSWORD`
   - `AUTH_SECRET`
   - `ACCOUNTS_DB_URL` (PostgreSQL on AWS RDS)
-- Recommended: `APP_DB_URL` if listings and reports should use a different database from accounts, and `USD_NGN_FALLBACK`.
+- For listings: `AIRTABLE_TOKEN` (read-only: `data.records:read`, `schema.bases:read`), `AIRTABLE_BASE_ID`, `AIRTABLE_TABLE_ID`, `AIRTABLE_VIEW_ID`; `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` for photos; and `CRON_SECRET` (any long random text) for the daily sync.
+- Optional: `WHATSAPP_NUMBER` (international form, digits only) for the WhatsApp button; `APP_DB_URL` if listings and reports should use a different database from accounts; and `USD_NGN_FALLBACK`.
 
 Set a strong `AUTH_SECRET` and replace the development admin credentials before deploying. The app has development fallbacks so local setup is quick, but production/Vercel should always define these values.
 
