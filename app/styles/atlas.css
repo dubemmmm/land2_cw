@@ -398,6 +398,23 @@
   font-size: 13px;
 }
 
+/* An area that is part of the one above it. */
+.fl-area.is-part {
+  position: relative;
+  margin-left: 22px;
+}
+
+.fl-area.is-part::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: 0;
+  width: 8px;
+  height: 50%;
+  border-left: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+
 .fl-area:hover {
   background: var(--paper-2);
 }
@@ -1221,6 +1238,15 @@
 
   .fl-area.is-on {
     border-color: var(--navy);
+  }
+
+  /* In the row of chips a part sits right after its parent, without the indent. */
+  .fl-area.is-part {
+    margin-left: 0;
+  }
+
+  .fl-area.is-part::before {
+    display: none;
   }
 
   .fl-filters-toggle {

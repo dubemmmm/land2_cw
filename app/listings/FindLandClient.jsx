@@ -31,6 +31,9 @@ const landUses = ["Residential", "Commercial", "Mixed-use", "Industrial"];
 const BUDGETS = [50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000, 10000, 0].map((millions) => millions * 1_000_000);
 // The same slider in dollars, so its stops are round figures there too.
 const USD_BUDGETS = [25, 50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 10000, 0].map((thousands) => thousands * 1000);
+// Areas that belong to a larger one but are priced on their own, because land
+// there costs very differently. They are listed under their parent.
+const PART_OF = { "ibeju-lekki": "lekki" };
 // Sizes in the terms Lagos buyers use: a standard plot is 648 m².
 const SIZES = [
   { id: "small", label: "Up to 1 plot", hint: "under 700 m²", from: 0, to: 700 },
@@ -60,11 +63,16 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
   const places = useMemo(() => {
     const counts = new Map();
     for (const listing of mine) counts.set(listing.neighborhoodId, (counts.get(listing.neighborhoodId) || 0) + 1);
-    return areas
+    const withPlots = areas
       .filter((item) => item.id !== "all-lagos")
       .map((item) => ({ ...item, count: counts.get(item.id) || 0 }))
       .filter((item) => item.count)
       .sort((a, b) => b.count - a.count);
+    // Busiest first, each area followed by the parts listed under it.
+    const parentOf = (item) => withPlots.find((other) => other.id === PART_OF[item.id]) || null;
+    return withPlots
+      .filter((item) => !parentOf(item))
+      .flatMap((item) => [item, ...withPlots.filter((other) => parentOf(other) === item).map((other) => ({ ...other, partOf: item.name }))]);
   }, [areas, mine]);
   const placeById = useMemo(() => new Map(places.map((item) => [item.id, item])), [places]);
   const current = placeById.get(area) || null;
@@ -128,7 +136,7 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
               <span>{mine.length}</span>
             </button>
             {places.map((place) => (
-              <button type="button" className={`fl-area ${area === place.id ? "is-on" : ""}`} aria-pressed={area === place.id} onClick={() => choose(place.id)} key={place.id}>
+              <button type="button" className={`fl-area ${place.partOf ? "is-part" : ""} ${area === place.id ? "is-on" : ""}`} aria-pressed={area === place.id} aria-label={place.partOf ? `${place.name}, part of ${place.partOf}, ${place.count} plots` : undefined} onClick={() => choose(place.id)} key={place.id}>
                 <b>{place.name}</b>
                 <span>{place.count}</span>
               </button>
@@ -206,6 +214,7 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
                 ? <>Most sellers in {current.name} ask around <b>{money(current.median)} per m²</b>. </>
                 : null
               : <>Every plot is drawn to scale, so you can see its size before you read a word. </>}
+            {current?.partOf ? <>{current.name} is part of {current.partOf}, listed on its own because land there is priced very differently. </> : null}
             {current ? <Link href={`/locations/${current.id}`}>About {current.name}</Link> : null}
           </p>
         </header>
