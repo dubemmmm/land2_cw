@@ -992,5 +992,63 @@
         "cw-listings-2026-11-16"
       ]
     }
+  },
+  {
+    "id": "ibeju-lekki",
+    "name": "Ibeju Lekki",
+    "jurisdiction": "Ibeju-Lekki",
+    "geometry": {
+      "center": [
+        6.452,
+        3.93
+      ],
+      "polygon": [
+        [
+          6.49,
+          3.76
+        ],
+        [
+          6.5,
+          4.1
+        ],
+        [
+          6.42,
+          4.12
+        ],
+        [
+          6.4,
+          3.78
+        ]
+      ]
+    },
+    "recommendation": {
+      "headline": "Planning intelligence not yet reviewed",
+      "summary": "Ibeju Lekki, east of Ajah along the Lekki-Epe Expressway, towards the Lekki Free Zone. Listed here from live asking prices; planning intelligence has not been reviewed.",
+      "bestNextAction": "Add source documents, planning constraints, and approval history.",
+      "riskLevel": "Unknown",
+      "confidence": 0,
+      "confidenceReason": "No verified planning sources have been entered for this area yet."
+    },
+    "intelligence": {
+      "buildParameters": [],
+      "constraints": [],
+      "redFlags": [],
+      "documentsToRequest": [
+        "Survey plan",
+        "Title evidence",
+        "Land-use confirmation"
+      ]
+    },
+    "approvals": [],
+    "notes": [],
+    "metadata": {
+      "lastReviewed": "2026-12-11",
+      "reviewedBy": "System",
+      "freshness": "Needs review",
+      "reviewStatus": "Draft",
+      "datasets": [
+        "cw-airtable-land"
+      ]
+    }
   }
 ]
