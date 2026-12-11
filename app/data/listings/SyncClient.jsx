@@ -81,7 +81,7 @@ export default function SyncClient({ initial, airtableReady, photosReady }) {
             <div>
               <dt>Photos</dt>
               <dd>{number(photos?.stored)} of {number(photos?.total)}</dd>
-              <small>{photos?.pending ? `${number(photos.pending)} still to copy. Press Sync now.` : `on ${number(status.withPhotos)} plots; the rest show a drawing`}</small>
+              <small>{photos?.pending ? `${number(photos.pending)} still to copy. Press Sync now.` : `on ${number(status.withPhotos)} plots`}</small>
             </div>
           </dl>
           {photos?.note && photosReady ? <p className="sync-alert">{photos.note}</p> : null}
@@ -109,7 +109,7 @@ export default function SyncClient({ initial, airtableReady, photosReady }) {
             <h2>On the site, but worth a look <span>{attention.length}</span></h2>
             {attention.length ? (
               <>
-                <p>Buyers can see these plots, with a gap. A plot with no price shows "Price on request"; one with no single size shows "Size not stated".</p>
+                <p>Buyers can see these plots, with a gap. A plot with no price shows "Price on request"; one with no thumbnail image shows its drawing.</p>
                 <div className="sync-table-wrap">
                   <table className="sync-table">
                     <thead><tr><th scope="col">Property ID</th><th scope="col">Title</th><th scope="col">What is missing</th></tr></thead>
@@ -129,8 +129,7 @@ export default function SyncClient({ initial, airtableReady, photosReady }) {
       )}
 
       <p className="sync-foot">
-        Buyers are shown the title, area, price, size, overview, the photos in Image 1 to 7, and the agent&rsquo;s name and phone number.
-        The Thumbnail Image is not used, because it is a promotional card with the price printed on it, not a photo of the plot.
+        Buyers are shown the title, area, price, size, overview, the thumbnail image and Image 1 to 7, and the agent&rsquo;s name and phone number.
         The address, map pin, contact number and other internal columns are never copied to the site. <Link href="/listings">See the plots as buyers do</Link>.
       </p>
     </div>

@@ -334,12 +334,12 @@ function PlotSheet({ listing, place, showArea }) {
   const where = [showArea ? listing.neighborhoodName : "", listing.estate && listing.estate !== listing.neighborhoodName ? listing.estate : "", listing.landUse].filter(Boolean).join(" · ");
   return (
     <Link className="fl-sheet" href={`/listings/${listing.id}`} prefetch={false}>
+      {/* A plot's own image is a 3:2 card with its own lettering, so it is shown whole with nothing laid over it. */}
       <span className={`fl-sheet-top ${photo ? "has-photo" : ""}`}>
         {photo ? <img src={photo} alt="" loading="lazy" style={placeholder ? { objectPosition: placeholder.crop } : undefined} title={placeholder ? `Placeholder photo: ${placeholder.credit}` : undefined} /> : <PlotDrawing sqm={listing.sizeSqm} />}
-        {photo && listing.sizeSqm ? <span className="fl-inset"><PlotDrawing sqm={listing.sizeSqm} compact /></span> : null}
         {placeholder ? <span className="fl-placeholder">Placeholder photo</span> : null}
-        {listing.titleDocument ? <span className="fl-doc">{listing.titleDocument}</span> : null}
-        {flags.length ? <span className="fl-flag">{flags[0]}</span> : null}
+        {!photo && listing.titleDocument ? <span className="fl-doc">{listing.titleDocument}</span> : null}
+        {!photo && flags.length ? <span className="fl-flag">{flags[0]}</span> : null}
       </span>
       <span className="fl-sheet-body">
         <span className="fl-sheet-size">
@@ -347,6 +347,12 @@ function PlotSheet({ listing, place, showArea }) {
         </span>
         <span className="fl-sheet-title">{listing.title}</span>
         {where ? <span className="fl-sheet-where">{where}</span> : null}
+        {photo && (listing.titleDocument || flags.length) ? (
+          <span className="fl-sheet-tags">
+            {flags.map((flag) => <em className="is-flag" key={flag}>{flag}</em>)}
+            {listing.titleDocument ? <em>{listing.titleDocument}</em> : null}
+          </span>
+        ) : null}
         <span className="fl-sheet-price">
           <b>{price.value || "Price on request"}</b>
           {perSqm ? <small>{perSqm}</small> : null}

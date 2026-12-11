@@ -48,6 +48,16 @@
   object-fit: cover;
 }
 
+/* A plot's own image is a 3:2 card with lettering on it, so it is shown whole. */
+.focus-photo.is-own {
+  max-width: 860px;
+}
+
+.focus-photo.is-own img {
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
 .focus-photo figcaption {
   position: absolute;
   left: 12px;

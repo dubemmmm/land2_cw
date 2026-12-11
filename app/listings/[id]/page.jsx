@@ -68,7 +68,7 @@ export default async function ListingPage({ params }) {
           </div>
         </header>
 
-        <figure className="focus-photo">
+        <figure className={`focus-photo ${own ? "is-own" : ""}`}>
           <img src={own || view.src} alt={own ? listing.title : `Aerial view of ${view.place}`} />
           {view ? <figcaption>Area view · {view.place}, not this plot</figcaption> : null}
         </figure>

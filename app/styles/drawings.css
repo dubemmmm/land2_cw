@@ -139,6 +139,14 @@
   padding: 0;
 }
 
+.sq-plotcard-drawing.is-own {
+  aspect-ratio: 3 / 2;
+}
+
+.sq-plotcard-drawing.is-own .sq-plotcard-photo {
+  filter: none;
+}
+
 .sq-plotcard-cap {
   position: absolute;
   left: 10px;

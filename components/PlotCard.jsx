@@ -19,17 +19,18 @@ export default function PlotCard({ listing, href = `/listings/${listing.id}`, ba
     : listing.offerType && listing.offerType !== "Sale" ? listing.offerType : "";
   const content = (
     <>
-      <div className="sq-plotcard-drawing has-photo">
+      {/* The plot's own image is a 3:2 card with its own lettering: shown whole, nothing over it. */}
+      <div className={`sq-plotcard-drawing has-photo ${own ? "is-own" : ""}`}>
         {own ? <img className="sq-plotcard-photo" src={own} alt="" loading="lazy" /> : null}
         {area ? <img className="sq-plotcard-photo" src={area.src} alt="" loading="lazy" title={`Photo: ${area.credit}, ${area.license}`} /> : null}
-        {flag ? <span className={`listing-status ${flag.toLowerCase().replace(/\s+/g, "-")}`}>{flag}</span> : null}
-        {listing.titleDocument ? <span className="sq-stamp">{listing.titleDocument}</span> : null}
+        {flag && !own ? <span className={`listing-status ${flag.toLowerCase().replace(/\s+/g, "-")}`}>{flag}</span> : null}
+        {listing.titleDocument && !own ? <span className="sq-stamp">{listing.titleDocument}</span> : null}
         {area ? <span className="sq-plotcard-cap">Area view · {area.place}</span> : null}
         {badge}
       </div>
       <div className="sq-plotcard-body">
         <h3>{listing.title}</h3>
-        <p><MapPin size={13} aria-hidden="true" />{[listing.neighborhoodName, listing.estate, listing.landUse].filter(Boolean).join(" · ")}</p>
+        <p><MapPin size={13} aria-hidden="true" />{[listing.neighborhoodName, listing.estate, listing.landUse, own ? listing.titleDocument : "", own ? flag : ""].filter(Boolean).join(" · ")}</p>
         <dl>
           <div><dt>Area</dt><dd className="sq-fig">{listing.sizeSqm ? `${formatSqm(listing.sizeSqm)} m²` : "—"}</dd></div>
           <div><dt>Per m²</dt><dd className="sq-fig">{money(listing.pricePerSqm)}</dd></div>
