@@ -139,11 +139,18 @@
   padding: 0;
 }
 
+/* A plot's own image keeps its own shape: some are 3:2, some square. */
 .sq-plotcard-drawing.is-own {
-  aspect-ratio: 3 / 2;
+  display: block;
+  aspect-ratio: auto;
 }
 
 .sq-plotcard-drawing.is-own .sq-plotcard-photo {
+  position: static;
+  display: block;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
   filter: none;
 }
 

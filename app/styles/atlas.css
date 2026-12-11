@@ -836,8 +836,20 @@
 }
 
 .fl-sheet-top.has-photo {
-  aspect-ratio: 3 / 2;
   background: var(--paper-2);
+}
+
+/* A plot's own image keeps its own shape: some are 3:2, some square. */
+.fl-sheet-top.is-own {
+  aspect-ratio: auto;
+}
+
+.fl-sheet-top.is-own img {
+  position: static;
+  display: block;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
 }
 
 .fl-sheet-tags {

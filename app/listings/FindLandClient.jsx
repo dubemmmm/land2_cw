@@ -334,8 +334,8 @@ function PlotSheet({ listing, place, showArea }) {
   const where = [showArea ? listing.neighborhoodName : "", listing.estate && listing.estate !== listing.neighborhoodName ? listing.estate : "", listing.landUse].filter(Boolean).join(" · ");
   return (
     <Link className="fl-sheet" href={`/listings/${listing.id}`} prefetch={false}>
-      {/* A plot's own image is a 3:2 card with its own lettering, so it is shown whole with nothing laid over it. */}
-      <span className={`fl-sheet-top ${photo ? "has-photo" : ""}`}>
+      {/* A plot's own image is a designed card with its own lettering, in whatever shape it was made, so it is shown whole with nothing laid over it. */}
+      <span className={`fl-sheet-top ${photo ? "has-photo" : ""} ${photo && !placeholder ? "is-own" : ""}`}>
         {photo ? <img src={photo} alt="" loading="lazy" style={placeholder ? { objectPosition: placeholder.crop } : undefined} title={placeholder ? `Placeholder photo: ${placeholder.credit}` : undefined} /> : <PlotDrawing sqm={listing.sizeSqm} />}
         {placeholder ? <span className="fl-placeholder">Placeholder photo</span> : null}
         {!photo && listing.titleDocument ? <span className="fl-doc">{listing.titleDocument}</span> : null}
