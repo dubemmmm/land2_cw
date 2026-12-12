@@ -5,6 +5,7 @@ import { getAdminSession } from "@/lib/auth";
 import { getAreaStats } from "@/lib/listingStats";
 import { getLandListing, getLandListings } from "@/lib/listingStore";
 import { formatDate } from "@/lib/metrics";
+import { getAgentFor, getPlaces, viewsFor } from "@/lib/placeStore";
 import { formatSqm } from "@/lib/plot";
 import { forCard, ownPhotos, stockCovers } from "../covers";
 import PlotDetail from "./PlotDetail";
@@ -22,8 +23,9 @@ export default async function ListingPage({ params }) {
   const [listing, admin, all] = await Promise.all([getLandListing(id), getAdminSession(), getLandListings({ summary: true })]);
   if (!listing) notFound();
 
-  const area = await getAreaStats(listing.neighborhoodId);
+  const [area, places, agent] = await Promise.all([getAreaStats(listing.neighborhoodId), getPlaces(), getAgentFor(listing)]);
   const stock = stockCovers(all);
+  const photos = ownPhotos(listing, stock);
   const inArea = all.filter((item) => item.neighborhoodId === listing.neighborhoodId && (admin || item.workflowStatus === "Published"));
 
   // Similar means the same area and, where sizes are known, the nearest in
@@ -70,7 +72,10 @@ export default async function ListingPage({ params }) {
           agentPhone: listing.agentPhone,
           sourceUrl: listing.sourceUrl
         }}
-        photos={ownPhotos(listing, stock)}
+        photos={photos}
+        // A plot with no picture of its own is shown its part of the area, and told so.
+        areaViews={photos.length ? null : viewsFor(listing, places)}
+        agent={agent}
         facts={facts}
         area={area ? { median: area.median, low: area.lowerQuartile, high: area.upperQuartile, pricedCount: area.pricedCount, count: area.count } : null}
         areaCount={inArea.length}

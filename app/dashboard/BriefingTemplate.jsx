@@ -252,8 +252,13 @@ function Closer({ areas, area, onPick, listingsPath }) {
           </div>
           {area.photo ? (
             <figure className="bt-area-photo">
-              <img src={area.photo.src} alt={`Aerial view of ${area.photo.place}`} loading="lazy" />
-              <figcaption>A view of {area.photo.place}, not of any listed plot.</figcaption>
+              <img src={area.photo.src} alt={`A view of ${area.photo.place}`} loading="lazy" />
+              {area.photo.more?.length ? (
+                <div className="bt-area-more">
+                  {area.photo.more.map((src) => <img src={src} alt="" loading="lazy" key={src} />)}
+                </div>
+              ) : null}
+              <figcaption>{area.photo.more?.length ? "Views" : "A view"} of {area.photo.place}, not of any listed plot.</figcaption>
             </figure>
           ) : null}
         </div>

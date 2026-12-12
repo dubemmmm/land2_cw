@@ -14,7 +14,7 @@ import { againstMedianText } from "@/lib/listingMath";
 import { areaPhoto, photoCredits } from "@/lib/photos";
 import { useCurrency } from "@/components/Currency";
 
-export default function LocationDetailClient({ neighborhood, neighborhoods = [], market, areaStats = null, resources = [], locationListings = [], pricedLocations = [], isAdmin = false }) {
+export default function LocationDetailClient({ neighborhood, place = null, neighborhoods = [], market, areaStats = null, resources = [], locationListings = [], pricedLocations = [], isAdmin = false }) {
   const [record, setRecord] = useState(neighborhood);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(toDraft(neighborhood));
@@ -22,7 +22,17 @@ export default function LocationDetailClient({ neighborhood, neighborhoods = [],
   const score = confidenceScore(record);
   const level = confidenceLevel(score);
   const pattern = confidencePattern(score);
-  const lead = areaPhoto(record.id, 1920);
+  // CW's own views of the area come first; a stand-in is used only without one.
+  const views = (place?.photos || []).filter((photo) => !photo.label);
+  const lead = views.length ? { src: views[0].url, place: record.name, own: true } : areaPhoto(record.id, 1920);
+  const around = [
+    ["Schools", place?.facts?.schools, "School"],
+    ["Hospitals", place?.facts?.hospitals, "Hospital"],
+    ["Landmarks", place?.facts?.landmarks, "Landmark"]
+  ]
+    .map(([title, names, label]) => ({ title, names: names || [], photo: (place?.photos || []).find((photo) => photo.label === label)?.url || "" }))
+    .filter((group) => group.names.length);
+  const hasLiving = Boolean(place?.facts?.description) || views.length > 1 || around.length > 0;
 
   async function save(event) {
     event.preventDefault();
@@ -127,8 +137,8 @@ export default function LocationDetailClient({ neighborhood, neighborhoods = [],
 
       {lead ? (
         <figure className="focus-photo">
-          <img src={lead.src} alt={`Aerial view of ${lead.place}`} />
-          <figcaption>Area view · {lead.place}</figcaption>
+          <img src={lead.src} alt={`A view of ${lead.place}`} />
+          <figcaption>A view of {lead.place}</figcaption>
         </figure>
       ) : null}
 
@@ -179,6 +189,37 @@ export default function LocationDetailClient({ neighborhood, neighborhoods = [],
           </div>
         ) : null}
       </div>
+
+      {hasLiving ? (
+        <section className="focus-section">
+          <div className="focus-section-head"><h2 className="cw-h3">Living in {record.name}</h2></div>
+          {place.facts.description ? <p className="focus-living-text">{place.facts.description}</p> : null}
+          {views.length > 1 ? (
+            <ul className="focus-views" aria-label={`More views of ${record.name}`}>
+              {views.slice(1, 6).map((photo, index) => (
+                <li key={photo.url}>
+                  <a href={photo.url} target="_blank" rel="noreferrer" aria-label={`Open view ${index + 2} of ${record.name} at full size`}>
+                    <img src={photo.url} alt={`${record.name}, view ${index + 2}`} loading="lazy" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {around.length ? (
+            <div className="focus-around">
+              {around.map((group) => (
+                <div key={group.title}>
+                  {group.photo ? <img src={group.photo} alt="" loading="lazy" /> : null}
+                  <h3>{group.title}</h3>
+                  <ul>
+                    {group.names.map((name) => <li key={name}>{name}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {market ? (
         <section className="focus-section">
@@ -420,7 +461,7 @@ export default function LocationDetailClient({ neighborhood, neighborhoods = [],
       ) : null}
 
       {market?.disclaimer ? <p className="focus-disclaimer">{market.disclaimer}</p> : null}
-      {showsAreaPhotos ? (
+      {showsAreaPhotos && !lead?.own ? (
         <p className="sq-photo-credit">Area views are stand-in photos from Wikimedia Commons, not photos of a specific plot or estate. {photoCredits}</p>
       ) : null}
 
