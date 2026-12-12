@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import ListingDescription from "./ListingDescription";
@@ -6,16 +7,50 @@ import { getAreaStats } from "@/lib/listingStats";
 import { getLandListing, getLandListings } from "@/lib/listingStore";
 import { formatDate } from "@/lib/metrics";
 import { getAgentFor, getPlaces, viewsFor } from "@/lib/placeStore";
-import { formatSqm } from "@/lib/plot";
+import { formatSqm, headlinePrice } from "@/lib/plot";
 import { forCard, ownPhotos, stockCovers } from "../covers";
 import PlotDetail from "./PlotDetail";
 
 export const dynamic = "force-dynamic";
 
+// The page title, and the card a chat app or social site shows when the plot's
+// link is shared: its picture, its title, and the price, size and place.
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const listing = await getLandListing(id);
-  return listing ? { title: `${listing.title} — Squaremeter by CW` } : {};
+  if (!listing) return {};
+
+  const price = headlinePrice(listing);
+  const where = listing.estate && listing.estate !== listing.neighborhoodName ? `${listing.estate}, ${listing.neighborhoodName}` : listing.neighborhoodName;
+  const summary = [
+    [price.value, listing.sizeSqm ? `${formatSqm(listing.sizeSqm)} m²` : ""].filter(Boolean).join(" for ") || "Land",
+    `in ${where}, Lagos.`,
+    [listing.landUse, listing.titleDocument].filter(Boolean).join(", "),
+  ].filter(Boolean).join(" ").replace(/([^.])$/, "$1.");
+  const description = `${summary} ${listing.offerType === "Sale" ? "For sale" : `For ${listing.offerType.toLowerCase()}`} through CW Real Estate.`;
+
+  // The plot's own picture; without one, a view of its part of the area.
+  const image = listing.photos[0] || viewsFor(listing, await getPlaces(), 1)?.photos[0] || null;
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host") || "";
+  const base = String(process.env.APP_URL || "").trim().replace(/\/+$/, "") || (host ? `${/^(localhost|127\.)/.test(host) ? "http" : "https"}://${host}` : "");
+  const url = base ? `${base}/listings/${listing.id}` : undefined;
+
+  return {
+    title: `${listing.title} — Squaremeter by CW`,
+    description,
+    alternates: url ? { canonical: url } : undefined,
+    openGraph: {
+      type: "website",
+      siteName: "Squaremeter by CW",
+      title: listing.title,
+      description,
+      url,
+      locale: "en_NG",
+      images: image ? [{ url: image, alt: listing.photos[0] ? listing.title : `A view of ${where}` }] : undefined
+    },
+    twitter: { card: image ? "summary_large_image" : "summary", title: listing.title, description, images: image ? [image] : undefined }
+  };
 }
 
 export default async function ListingPage({ params }) {
