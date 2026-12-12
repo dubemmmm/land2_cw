@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { LayoutGrid, List, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { BUDGETS, USD_BUDGETS, budgetStopFor } from "@/lib/budgets";
 import { againstMedian } from "@/lib/listingMath";
 import { photo as stockPhoto } from "@/lib/photos";
 import { rateText, useCurrency } from "@/components/Currency";
@@ -27,10 +28,6 @@ function standIn(id) {
   return picked ? { src: picked.src, crop: CROPS[(hash >> 3) % CROPS.length], credit: `${picked.credit}, ${picked.license}` } : null;
 }
 const landUses = ["Residential", "Commercial", "Mixed-use", "Industrial"];
-// The budget slider's stops. The last one means no limit.
-const BUDGETS = [50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000, 10000, 0].map((millions) => millions * 1_000_000);
-// The same slider in dollars, so its stops are round figures there too.
-const USD_BUDGETS = [25, 50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 10000, 0].map((thousands) => thousands * 1000);
 // Areas that belong to a larger one but are priced on their own, because land
 // there costs very differently. They are listed under their parent.
 const PART_OF = {
@@ -52,10 +49,10 @@ const SIZES = [
 // how big a plot is, what it costs and whether that is fair for the area. So
 // every plot is drawn to scale beside a standard Lagos plot, with its price and
 // where that price sits in its area.
-export default function FindLandClient({ listings, areas, fx = null, initialArea = "all", isAdmin = false }) {
+export default function FindLandClient({ listings, areas, fx = null, initialArea = "all", initialBudget = 0, isAdmin = false }) {
   const [area, setArea] = useState(areas.some((item) => item.id === initialArea && item.id !== "all-lagos") ? initialArea : "all");
   const [query, setQuery] = useState("");
-  const [budgetStop, setBudgetStop] = useState(BUDGETS.length - 1);
+  const [budgetStop, setBudgetStop] = useState(() => budgetStopFor(initialBudget));
   const [size, setSize] = useState("");
   const [landUse, setLandUse] = useState("");
   const [sortBy, setSortBy] = useState("newest");
@@ -203,7 +200,7 @@ export default function FindLandClient({ listings, areas, fx = null, initialArea
             <h2><label htmlFor="fl-search">Search</label></h2>
             <div className="fl-search">
               <Search size={15} aria-hidden="true" />
-              <input id="fl-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Estate, street or reference" />
+              <input id="fl-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isAdmin ? "Estate, street or reference" : "Estate or street"} />
             </div>
           </section>
 
@@ -443,7 +440,7 @@ function PlotRow({ listing, place, showArea }) {
 }
 
 /* ---------- The map: one circle per area, sized by how many plots are there ---------- */
-function AreaMap({ areas, selected, onChoose }) {
+export function AreaMap({ areas, selected, onChoose }) {
   const nodeRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef([]);

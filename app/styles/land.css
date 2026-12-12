@@ -1,0 +1,2195 @@
+/* Find land (app/listings), one plot (app/listings/[id]) and the Briefing
+   (app/dashboard), prefixed ls-, lp- and bt-.
+
+   Set in Archivo alone. Headlines, prices and plot sizes are lettered heavy and
+   condensed, the way a Lagos plot is marked on its own wall; everything else
+   is the same family at normal width. Plots carry no card boxes: a picture or
+   a lettered plate, then plain text. */
+
+.ls,
+.lp,
+.bt {
+  --ls-bar: 60px;
+  --ls-font: "Archivo", var(--font-sans);
+  --ls-wall: #e6e9e4;
+  --ls-red: #b3261e;
+
+  font-family: var(--ls-font);
+}
+
+.ls {
+  --side-w: 288px;
+
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  align-items: start;
+  min-height: calc(100vh - var(--ls-bar));
+  font-family: var(--ls-font);
+  transition: grid-template-columns 240ms ease;
+}
+
+.ls.is-side-closed {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+.ls button,
+.ls input,
+.ls select {
+  font-family: inherit;
+}
+
+.ls :focus-visible,
+.lp :focus-visible,
+.bt :focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+/* The lettering: heavy, condensed, tight. */
+.ls-head h1,
+.ls-price b,
+.ls-row-price b,
+.ls-plate b,
+.ls-budget b,
+.ls-empty p,
+.lp-head h1,
+.lp-price b,
+.lp-phone,
+.lp-body h2,
+.lp-similar h2,
+.bt-head h1,
+.bt-section-head h2,
+.bt-ladder-value b,
+.bt-amount,
+.bt-area-facts h3 {
+  font-family: var(--ls-font);
+  font-stretch: 68%;
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  font-variant-numeric: lining-nums;
+}
+
+.ls-scrim {
+  display: none;
+}
+
+/* ---------- The filter panel ---------- */
+.ls-side {
+  position: sticky;
+  top: var(--ls-bar);
+  height: calc(100vh - var(--ls-bar));
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 1px 0 0 var(--line);
+}
+
+/* Put away: out of sight and out of the tab order once the slide has finished. */
+.ls.is-side-closed .ls-side {
+  visibility: hidden;
+  transition: visibility 0s 240ms;
+}
+
+.ls-side-inner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: var(--side-w);
+  height: 100%;
+}
+
+.ls-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 14px 8px 24px;
+}
+
+.ls-side-head h2 {
+  margin: 0;
+  font: 700 16px/1.2 var(--ls-font);
+  letter-spacing: 0;
+}
+
+.ls-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.ls-icon-btn:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.ls-side-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 24px 24px;
+}
+
+.ls-group {
+  padding-top: 22px;
+}
+
+.ls-group h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font: 500 13px/1.3 var(--ls-font);
+  letter-spacing: 0;
+}
+
+/* Areas read as a contents list: the chosen one is underlined in ink. */
+.ls-areas {
+  display: grid;
+}
+
+.ls-area {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.ls-area b {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ls-area span {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-area.is-part {
+  padding-left: 16px;
+}
+
+.ls-area.is-part b {
+  font-weight: 400;
+}
+
+.ls-area:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ls-area.is-on {
+  border-bottom: 2px solid var(--navy);
+  padding-bottom: 6px;
+  color: var(--navy);
+}
+
+.ls-area.is-on b {
+  font-weight: 700;
+}
+
+.ls-area.is-on span {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.ls-budget {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ls-budget b {
+  color: var(--ink);
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.ls-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ls-range::-webkit-slider-runnable-track {
+  height: 3px;
+  background: linear-gradient(to right, var(--navy) var(--fill), var(--line-strong) var(--fill));
+}
+
+.ls-range::-moz-range-track {
+  height: 3px;
+  background: linear-gradient(to right, var(--navy) var(--fill), var(--line-strong) var(--fill));
+}
+
+.ls-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--navy);
+}
+
+.ls-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--navy);
+}
+
+.ls-range-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.ls-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ls-choices button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ls-choices button:hover {
+  border-color: var(--navy);
+}
+
+.ls-choices button.is-on {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.ls-side-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+}
+
+.ls-side-foot .ls-done {
+  display: none;
+}
+
+.ls-text-btn {
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ls-text-btn:disabled {
+  color: var(--faint);
+  text-decoration: none;
+  cursor: default;
+}
+
+.ls-done {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.ls-done:hover {
+  background: var(--navy-300);
+}
+
+/* ---------- The page beside it ---------- */
+.ls-main {
+  min-width: 0;
+  max-width: 1600px;
+  padding: 36px 40px 80px;
+}
+
+.ls-head a,
+.ls-foot a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ls-head h1 {
+  max-width: 14em;
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(44px, 6.4vw, 92px);
+  line-height: 0.92;
+}
+
+.ls-head p {
+  max-width: 64ch;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.ls-head p b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The tools stay in reach while the plots scroll under them. */
+.ls-tools {
+  position: sticky;
+  top: var(--ls-bar);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 22px -40px 0;
+  padding: 10px 40px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(245, 246, 244, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.ls-tool,
+.ls-search,
+.ls-views {
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.ls-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 13px;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+button.ls-tool:hover {
+  border-color: var(--navy);
+}
+
+.ls-tool.is-on {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.ls-filters-btn em {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ls-search {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 440px;
+  margin-right: auto;
+  padding: 0 6px 0 12px;
+  color: var(--muted);
+}
+
+.ls-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px;
+}
+
+.ls-search button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.ls-search button:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.ls-search:focus-within,
+.ls-sort:focus-within {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(17, 29, 66, 0.1);
+}
+
+.ls-sort {
+  gap: 4px;
+  padding-right: 6px;
+}
+
+.ls-sort span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.ls-sort select {
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ls-views {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+}
+
+.ls-views button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.ls-views button:hover {
+  color: var(--ink);
+}
+
+.ls-views button.is-on {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.ls-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-chosen button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 8px 0 11px;
+  border: 1px solid var(--navy);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--navy);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.ls-chosen button:hover {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.ls-chosen button.is-all,
+.ls-chosen button.is-all:hover {
+  padding: 0 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- The map: one circle per area, sized by how many plots are there ---------- */
+.ls-map {
+  position: relative;
+  height: 360px;
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+/* The map library stacks its layers up to z-index 1000; its own stacking
+   context keeps them under the top bar. */
+.ls-map-canvas {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+.ls-map .leaflet-container {
+  font-family: var(--ls-font);
+}
+
+.ls-map .leaflet-tile-pane {
+  filter: grayscale(1) contrast(0.86) brightness(1.08);
+}
+
+.ls-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 4px rgba(17, 29, 66, 0.3);
+  color: #ffffff;
+  font: 700 13px/1 var(--ls-font);
+  cursor: pointer;
+}
+
+.ls-pin.is-on {
+  background: var(--navy);
+  box-shadow: 0 0 0 3px rgba(17, 29, 66, 0.25), 0 4px 12px rgba(17, 29, 66, 0.3);
+}
+
+.ls-pin span {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1px 2px rgba(17, 29, 66, 0.15);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------- Plots as pictures ---------- */
+.ls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 40px 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-grid li {
+  min-width: 0;
+}
+
+.ls-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: inherit;
+}
+
+.ls-card-top {
+  position: relative;
+  display: block;
+  margin-bottom: 12px;
+}
+
+/* One frame for every picture, and the picture is never cropped: a soft copy
+   of it fills what is left of the frame. */
+.ls-pic,
+.ls-plate {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--ls-wall);
+}
+
+.ls-pic::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  background: var(--pic) center / cover no-repeat;
+  filter: blur(18px) saturate(0.85);
+  opacity: 0.5;
+}
+
+.ls-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* No photo: the size, lettered on the wall. The frame is a container so the
+   lettering scales with it, in a card or in a table row. */
+.ls-plate {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--navy);
+}
+
+.ls-plate > span {
+  position: absolute;
+  inset: auto 7cqw 6cqw;
+  display: block;
+}
+
+.ls-plate b {
+  display: flex;
+  align-items: baseline;
+  gap: 0.12em;
+  font-size: 30cqw;
+  line-height: 0.86;
+  white-space: nowrap;
+}
+
+.ls-plate i {
+  font-size: 0.36em;
+  font-style: normal;
+  font-stretch: 80%;
+  font-weight: 700;
+}
+
+.ls-plate b.is-words {
+  font-size: 13cqw;
+  line-height: 1;
+  white-space: normal;
+  opacity: 0.55;
+}
+
+.ls-card:hover .ls-plate {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.ls-card:hover .ls-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Sold or under offer: said in signwriter's red, and the picture stands back. */
+.ls-off {
+  color: var(--ls-red);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ls-card-top .ls-off {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--ls-red);
+  color: #ffffff;
+}
+
+.ls-card.is-off .ls-pic,
+.ls-card.is-off .ls-plate {
+  opacity: 0.6;
+}
+
+.ls-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.ls-price b {
+  color: var(--navy);
+  font-size: 32px;
+  line-height: 1.05;
+}
+
+.ls-price small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.ls-title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ls-meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ls-verdict {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.ls-verdict.is-below {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- Plots as a table ---------- */
+.ls-table {
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-thead,
+.ls-row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) 0.8fr 0.9fr 1.1fr 0.8fr 1.3fr;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ls-thead {
+  position: sticky;
+  top: calc(var(--ls-bar) + 61px);
+  z-index: 10;
+  padding-top: 10px;
+  padding-bottom: 8px;
+  border-bottom-color: var(--navy);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ls-row {
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+
+.ls-row:hover {
+  background: var(--card);
+}
+
+.ls-row:hover .ls-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.ls-table .is-num {
+  text-align: right;
+}
+
+.ls-row-plot {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ls-row-plot .ls-pic,
+.ls-row-plot .ls-plate {
+  border-radius: 4px;
+}
+
+.ls-row .ls-title {
+  margin-top: 0;
+  -webkit-line-clamp: 1;
+}
+
+.ls-row .ls-off {
+  margin-left: 8px;
+}
+
+.ls-row-price b {
+  display: block;
+  color: var(--navy);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.ls-row-price .ls-verdict {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+/* ---------- Under the plots ---------- */
+.ls-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-top: 40px;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+.ls-empty p {
+  margin: 0;
+  color: var(--navy);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.ls-empty .ls-done {
+  margin-top: 12px;
+}
+
+.ls-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 40px;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-foot {
+  max-width: 76ch;
+  margin: 40px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* With the panel open on a wide screen, its own button is the way to close it. */
+@media (min-width: 961px) {
+  .ls:not(.is-side-closed) .ls-filters-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 1240px) {
+  .ls-thead,
+  .ls-row {
+    grid-template-columns: minmax(0, 3fr) 0.8fr 0.8fr 1.3fr;
+  }
+
+  .ls-table .is-use,
+  .ls-table .is-doc {
+    display: none;
+  }
+}
+
+/* ---------- Tablet and phone: the panel slides over the page ---------- */
+@media (max-width: 960px) {
+  .ls,
+  .ls.is-side-closed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ls-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 600;
+    width: min(340px, 88vw);
+    height: auto;
+    box-shadow: var(--shadow-lg);
+    visibility: hidden;
+    transform: translateX(-102%);
+    transition: transform 240ms ease, visibility 0s 240ms;
+  }
+
+  .ls.is-side-open .ls-side {
+    visibility: visible;
+    transform: none;
+    transition: transform 240ms ease, visibility 0s;
+  }
+
+  .ls-side-inner {
+    width: 100%;
+  }
+
+  .ls-side-foot {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ls-side-foot .ls-done {
+    display: inline-block;
+  }
+
+  .ls.is-side-open .ls-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 590;
+    display: block;
+    border: 0;
+    background: rgba(12, 21, 50, 0.42);
+  }
+
+  .ls-main {
+    padding: 28px 24px 56px;
+  }
+
+  .ls-tools {
+    margin: 18px -24px 0;
+    padding: 10px 24px;
+  }
+
+  .ls-search {
+    max-width: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .ls {
+    --ls-bar: 54px;
+  }
+
+  .ls-main {
+    padding: 22px 16px 40px;
+  }
+
+  .ls-head p {
+    font-size: 15px;
+  }
+
+  .ls-tools {
+    margin: 14px -16px 0;
+    padding: 8px 16px;
+  }
+
+  /* Search takes a line of its own; the other tools share the one above it. */
+  .ls-search {
+    order: 5;
+    flex-basis: 100%;
+  }
+
+  .ls-tool {
+    padding: 0 11px;
+  }
+
+  .ls-sort {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-right: auto;
+  }
+
+  .ls-sort span,
+  .ls-map-btn span {
+    display: none;
+  }
+
+  .ls-map {
+    height: 280px;
+  }
+
+  .ls-sort select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ls-views button {
+    width: 32px;
+  }
+
+  /* Two plots across, so a phone still shows several at once. */
+  .ls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+    margin-top: 18px;
+  }
+
+  .ls-price b {
+    font-size: 26px;
+  }
+
+  .ls-title {
+    font-size: 14.5px;
+  }
+
+  .ls-meta,
+  .ls-verdict {
+    font-size: 13px;
+  }
+
+  /* The table becomes one plot per block: picture, name, then size and price. */
+  .ls-thead {
+    display: none;
+  }
+
+  .ls-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 8px 12px;
+    padding: 14px 0;
+  }
+
+  .ls-row-plot {
+    grid-column: 1 / -1;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ls-row .ls-title {
+    -webkit-line-clamp: 2;
+  }
+
+  .ls-table .ls-row > .is-num {
+    text-align: left;
+  }
+
+  .ls-table .ls-row > .is-rate {
+    display: none;
+  }
+
+  .ls-table .ls-row > .ls-row-price {
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls,
+  .ls-side {
+    transition: none !important;
+  }
+}
+
+/* =====================================================================
+   One plot (app/listings/[id]), prefixed lp-. Same family, ink and
+   plates as the listings page. It leads with what a plot's own sign says:
+   how big, how much, and who to call.
+   ===================================================================== */
+.lp {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 36px 40px 96px;
+}
+
+.lp a {
+  color: inherit;
+}
+
+.lp-head nav {
+  display: flex;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.lp-head nav a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-head nav a:hover {
+  color: var(--navy);
+}
+
+.lp-head h1 {
+  max-width: 18em;
+  margin: 14px 0 0;
+  color: var(--navy);
+  font-size: clamp(38px, 5vw, 72px);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.lp-head p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.lp-head .ls-off {
+  font-size: 15px;
+}
+
+/* ---------- Picture, and the sign beside it ---------- */
+.lp-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: 0 48px;
+  margin-top: 28px;
+}
+
+/* The sign runs the height of both rows, so it can stay in view beside the
+   facts and the seller's words as well as the picture. */
+.lp-top > .lp-gallery,
+.lp-top > .lp-body {
+  grid-column: 1;
+}
+
+.lp-top > .lp-sign {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.lp-gallery {
+  min-width: 0;
+}
+
+.lp-shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--ls-wall);
+}
+
+.lp-shot::before {
+  content: "";
+  position: absolute;
+  inset: -32px;
+  background: var(--pic) center / cover no-repeat;
+  filter: blur(24px) saturate(0.85);
+  opacity: 0.5;
+}
+
+.lp-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.lp-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-thumbs button {
+  display: block;
+  width: 84px;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ls-wall);
+  opacity: 0.6;
+}
+
+.lp-thumbs button:hover {
+  opacity: 1;
+}
+
+.lp-thumbs button.is-on {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--navy);
+}
+
+.lp-thumbs img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lp-gallery.is-plate .ls-plate {
+  aspect-ratio: 3 / 2;
+}
+
+.lp-gallery.is-plate .ls-plate b {
+  font-size: 24cqw;
+}
+
+.lp-gallery.is-plate p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* The sign stays in view while the pictures and facts scroll. */
+.lp-sign {
+  position: sticky;
+  top: calc(var(--ls-bar) + 24px);
+  min-width: 0;
+}
+
+.lp-price {
+  display: grid;
+  margin: 0;
+}
+
+.lp-price span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.lp-price b {
+  color: var(--navy);
+  font-size: clamp(56px, 6.2vw, 96px);
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.lp-price small {
+  margin-top: 8px;
+  color: var(--ink-soft);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.lp-scale {
+  margin: 26px 0 0;
+}
+
+.lp-scale-track {
+  position: relative;
+  height: 22px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.lp-scale-track i {
+  position: absolute;
+  display: block;
+}
+
+.lp-scale-band {
+  top: 5px;
+  bottom: 0;
+  background: var(--ls-wall);
+}
+
+.lp-scale-mid {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--navy);
+}
+
+.lp-scale-dot {
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--navy);
+}
+
+.lp-scale-dot.is-below {
+  background: var(--accent);
+}
+
+.lp-scale figcaption {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.lp-compare {
+  margin: 10px 0 0;
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.lp-compare:empty {
+  display: none;
+}
+
+.lp-sign .focus-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font: 400 13.5px/1.5 var(--ls-font);
+}
+
+.lp-sign .focus-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-call {
+  display: grid;
+  justify-items: start;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 2px solid var(--navy);
+}
+
+.lp-call p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.lp-call p b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lp-phone {
+  margin-top: 4px;
+  color: var(--navy);
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: 1.05;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.lp a.lp-phone {
+  color: var(--navy);
+}
+
+.lp-phone:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.lp a.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 0 18px;
+  border-radius: 6px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lp a.lp-btn:hover {
+  background: var(--navy-300);
+}
+
+.lp-source {
+  display: inline-block;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Facts and the seller's words ---------- */
+.lp-body {
+  min-width: 0;
+  margin-top: 56px;
+}
+
+.lp-body > section + section {
+  margin-top: 56px;
+}
+
+.lp-body h2,
+.lp-similar h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1;
+}
+
+.lp-facts dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 40px;
+  margin: 18px 0 0;
+}
+
+.lp-facts dl div {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lp-facts dt {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.lp-facts dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The seller's description keeps its own structure; here it takes this page's type. */
+.lp-words .ld {
+  margin-top: 18px;
+  font-family: var(--ls-font);
+  font-size: 16px;
+}
+
+.lp-words .ld-intro p {
+  font-size: 18px;
+}
+
+.lp-words .ld-part h3 {
+  font: 700 16px/1.3 var(--ls-font);
+  letter-spacing: 0;
+}
+
+.lp-words .ld-parts.is-split {
+  column-gap: 40px;
+}
+
+/* ---------- Similar plots ---------- */
+.lp-similar {
+  margin-top: 80px;
+  padding-top: 28px;
+  border-top: 2px solid var(--navy);
+}
+
+.lp-similar header p {
+  max-width: 64ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.lp-similar header a {
+  color: var(--navy);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-similar .ls-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 28px;
+}
+
+@media (max-width: 960px) {
+  .lp {
+    padding: 28px 24px 64px;
+  }
+
+  .lp-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lp-top > .lp-sign {
+    position: static;
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 28px;
+  }
+
+  .lp-body {
+    margin-top: 48px;
+  }
+
+  .lp-body > section + section {
+    margin-top: 44px;
+  }
+
+  .lp-similar {
+    margin-top: 56px;
+  }
+
+  .lp-similar .ls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .lp {
+    padding: 22px 16px 48px;
+  }
+
+  .lp-head p {
+    font-size: 15.5px;
+  }
+
+  .lp-top {
+    margin-top: 20px;
+  }
+
+  .lp-shot,
+  .lp-gallery.is-plate .ls-plate {
+    aspect-ratio: 4 / 3;
+  }
+
+  .lp-thumbs button {
+    width: 64px;
+  }
+
+  .lp-facts dl {
+    gap: 0 20px;
+  }
+
+  .lp-facts dd {
+    font-size: 15.5px;
+  }
+}
+
+/* =====================================================================
+   The Briefing (app/dashboard), prefixed bt-. Same family, ink and
+   bars as the listings pages. The day's statement is the headline; each
+   section then answers one question. Nothing moves on its own: bars change
+   width only when the visitor drags the budget or switches what is priced.
+   ===================================================================== */
+.bt {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 36px 40px 96px;
+}
+
+.bt button {
+  font-family: inherit;
+}
+
+.bt-head > p:first-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.bt-head h1 {
+  max-width: 13em;
+  margin: 10px 0 0;
+  color: var(--navy);
+  font-size: clamp(44px, 6.6vw, 96px);
+  line-height: 0.93;
+  text-wrap: balance;
+}
+
+.bt-lead {
+  max-width: 62ch;
+  margin: 22px 0 0;
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.bt-lead b {
+  font-weight: 600;
+}
+
+.bt-lead a,
+.bt-section-head a,
+.bt-foot a {
+  color: var(--navy);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Where am I on the page ---------- */
+.bt-jump {
+  position: sticky;
+  top: var(--ls-bar);
+  z-index: 20;
+  display: flex;
+  gap: 28px;
+  margin: 32px -40px 0;
+  padding: 0 40px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: rgba(245, 246, 244, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  scrollbar-width: none;
+}
+
+.bt-jump a {
+  flex: none;
+  padding: 14px 0 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.bt-jump a:hover {
+  color: var(--navy);
+}
+
+.bt-jump a.is-on {
+  border-bottom-color: var(--navy);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* ---------- Sections ---------- */
+.bt-section {
+  padding-top: 72px;
+  scroll-margin-top: calc(var(--ls-bar) + 20px);
+}
+
+.bt-section-head.is-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.bt-section-head h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(32px, 3.8vw, 52px);
+  line-height: 1;
+}
+
+.bt-section-head p {
+  max-width: 62ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.bt-switch {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.bt-switch button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.bt-switch button.is-on {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+/* Every bar on this page: a pale track, and ink for what is counted. */
+.bt-track {
+  display: block;
+  height: 12px;
+  background: var(--ls-wall);
+}
+
+.bt-track i {
+  display: block;
+  height: 100%;
+  background: var(--navy);
+  transition: width 320ms ease;
+}
+
+.bt-track i.is-soft {
+  background: var(--faint);
+}
+
+/* ---------- The price ladder ---------- */
+.bt-ladder {
+  margin: 28px 0 0;
+  padding: 0;
+  border-top: 2px solid var(--navy);
+  list-style: none;
+}
+
+.bt-ladder button {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.9fr) minmax(0, 3fr) minmax(170px, 0.9fr);
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  padding: 14px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.bt-ladder button:hover {
+  background: var(--card);
+}
+
+.bt-ladder-name {
+  display: grid;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.bt-ladder-name small {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.bt-ladder button:hover .bt-ladder-name,
+.bt-ladder button.is-on .bt-ladder-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.bt-ladder button:hover .bt-ladder-name small,
+.bt-ladder button.is-on .bt-ladder-name small {
+  text-decoration: none;
+}
+
+.bt-ladder .bt-track {
+  height: 20px;
+}
+
+.bt-ladder-value {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.bt-ladder-value b {
+  color: var(--navy);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.bt-ladder-value small {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.bt-ladder-value small.is-down {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- Budget ---------- */
+.bt-budget {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 64px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 2px solid var(--navy);
+}
+
+.bt-amount {
+  margin: 0 0 10px;
+  color: var(--navy);
+  font-size: clamp(64px, 8vw, 120px);
+  line-height: 0.9;
+}
+
+.bt-answer {
+  margin: 20px 0 0;
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.bt-answer b {
+  font-weight: 700;
+}
+
+.bt-reach {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-reach li > * {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr) minmax(120px, auto) 70px;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.bt-reach li:first-child > * {
+  padding-top: 0;
+}
+
+.bt-reach strong {
+  font-weight: 600;
+}
+
+.bt-reach-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-reach em {
+  color: var(--navy);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bt-reach a:hover {
+  background: var(--card);
+}
+
+.bt-reach li.is-out > * {
+  color: var(--muted);
+}
+
+.bt-reach li.is-out strong {
+  font-weight: 500;
+}
+
+/* ---------- One area, closely ---------- */
+.bt-tabs {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+  overflow-x: auto;
+  border-bottom: 2px solid var(--navy);
+  scrollbar-width: none;
+}
+
+.bt-tabs button {
+  flex: none;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.bt-tabs button:hover {
+  color: var(--navy);
+}
+
+.bt-tabs button.is-on {
+  color: var(--navy);
+  font-weight: 700;
+  box-shadow: inset 0 -4px 0 var(--navy);
+}
+
+.bt-area-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 56px;
+  margin-top: 32px;
+}
+
+.bt-area-facts h3 {
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(44px, 5.4vw, 80px);
+  line-height: 0.95;
+}
+
+.bt-area-facts > p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.bt-area-facts dl {
+  margin: 20px 0 0;
+}
+
+.bt-area-facts dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.bt-area-facts dt {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.bt-area-facts dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-area-facts dd small {
+  display: block;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.bt a.bt-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 0 18px;
+  border-radius: 6px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bt a.bt-btn:hover {
+  background: var(--navy-300);
+}
+
+.bt-area-photo {
+  margin: 0;
+}
+
+/* Each view keeps its own shape: some are wide panoramas, and stretching
+   those to a fixed frame blurs them. */
+.bt-area-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.bt-area-photo figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bt-trio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 40px 48px;
+  margin-top: 48px;
+}
+
+.bt-bars h4 {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--ink);
+  font: 700 16px/1.3 var(--ls-font);
+  letter-spacing: 0;
+}
+
+.bt-bars ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14.5px;
+}
+
+.bt-bars li small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.bt-bars li b {
+  min-width: 2.5em;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-bars p {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* ---------- Newest plots, and the notes under everything ---------- */
+.bt .ls-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 28px;
+}
+
+.bt-foot {
+  max-width: 76ch;
+  margin-top: 80px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.bt-foot p {
+  margin: 0 0 8px;
+}
+
+@media (max-width: 960px) {
+  .bt {
+    padding: 28px 24px 64px;
+  }
+
+  .bt-jump {
+    margin: 28px -24px 0;
+    padding: 0 24px;
+  }
+
+  .bt-section {
+    padding-top: 56px;
+  }
+
+  .bt-budget,
+  .bt-area-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .bt-ladder button {
+    grid-template-columns: minmax(130px, 1fr) minmax(0, 1.6fr) minmax(130px, auto);
+    gap: 16px;
+  }
+
+  .bt .ls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .bt {
+    padding: 22px 16px 48px;
+  }
+
+  .bt-lead {
+    font-size: 16.5px;
+  }
+
+  .bt-jump {
+    gap: 22px;
+    margin: 22px -16px 0;
+    padding: 0 16px;
+  }
+
+  .bt-section {
+    padding-top: 48px;
+    scroll-margin-top: calc(var(--ls-bar) + 44px);
+  }
+
+  .bt-section-head p {
+    font-size: 15px;
+  }
+
+  /* Name and price share a line; the bar runs under both. */
+  .bt-ladder button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 12px 0;
+  }
+
+  .bt-ladder .bt-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 12px;
+  }
+
+  .bt-ladder-value b {
+    font-size: 28px;
+  }
+
+  .bt-reach li > * {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+
+  .bt-reach .bt-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .bt-reach em {
+    display: none;
+  }
+
+  .bt-tabs {
+    margin-right: -16px;
+    padding-right: 16px;
+  }
+
+  .bt-trio {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-track i {
+    transition: none;
+  }
+}
