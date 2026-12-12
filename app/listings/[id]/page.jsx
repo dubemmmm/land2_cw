@@ -12,6 +12,8 @@ import { forCard, ownPhotos, stockCovers } from "../covers";
 import PlotDetail from "./PlotDetail";
 
 export const dynamic = "force-dynamic";
+// One of the widths the site's image resizer makes.
+const PREVIEW_WIDTH = 828;
 
 // The page title, and the card a chat app or social site shows when the plot's
 // link is shared: its picture, its title, and the price, size and place.
@@ -30,11 +32,14 @@ export async function generateMetadata({ params }) {
   const description = `${summary} ${listing.offerType === "Sale" ? "For sale" : `For ${listing.offerType.toLowerCase()}`} through CW Real Estate.`;
 
   // The plot's own picture; without one, a view of its part of the area.
-  const image = listing.photos[0] || viewsFor(listing, await getPlaces(), 1)?.photos[0] || null;
+  const picture = listing.photos[0] || viewsFor(listing, await getPlaces(), 1)?.photos[0] || null;
   const requestHeaders = await headers();
   const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host") || "";
   const base = String(process.env.APP_URL || "").trim().replace(/\/+$/, "") || (host ? `${/^(localhost|127\.)/.test(host) ? "http" : "https"}://${host}` : "");
   const url = base ? `${base}/listings/${listing.id}` : undefined;
+  // A small copy served by the site itself (about 60 KB, against 230 KB for the
+  // original): WhatsApp sends a bare link when the picture is slow to arrive.
+  const image = picture && base ? `${base}/_next/image?url=${encodeURIComponent(picture)}&w=${PREVIEW_WIDTH}&q=75` : picture;
 
   return {
     title: `${listing.title} — Squaremeter by CW`,
