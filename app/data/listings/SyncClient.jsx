@@ -109,7 +109,7 @@ export default function SyncClient({ initial, airtableReady, photosReady }) {
             <h2>On the site, but worth a look <span>{attention.length}</span></h2>
             {attention.length ? (
               <>
-                <p>Buyers can see these plots, with a gap. A plot with no price shows "Price on request"; one with no thumbnail image shows its drawing.</p>
+                <p>Buyers can see these plots, with a gap. A plot with no price shows "Price on request"; one with no photo and no thumbnail image shows its drawing.</p>
                 <div className="sync-table-wrap">
                   <table className="sync-table">
                     <thead><tr><th scope="col">Property ID</th><th scope="col">Title</th><th scope="col">What is missing</th></tr></thead>
@@ -129,7 +129,7 @@ export default function SyncClient({ initial, airtableReady, photosReady }) {
       )}
 
       <p className="sync-foot">
-        Buyers are shown the title, area, price, size, overview, the thumbnail image and Image 1 to 7, and the agent&rsquo;s name and phone number.
+        Buyers are shown the title, area, price, size, overview, the photos in Image 1 to 7 (or the thumbnail image when a row has none), and the agent&rsquo;s name and phone number.
         The address, map pin, contact number and other internal columns are never copied to the site. <Link href="/listings">See the plots as buyers do</Link>.
       </p>
     </div>
