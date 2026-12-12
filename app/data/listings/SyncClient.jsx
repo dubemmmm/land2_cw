@@ -35,8 +35,10 @@ export default function SyncClient({ initial, airtableReady, photosReady }) {
         }
         setStatus(body);
         const photos = body.photos || {};
-        if (!photos.pending || !photos.copied) break;
-        setProgress(`Copying photos: ${number(photos.stored)} of ${number(photos.total)} done…`);
+        const areaPhotos = body.places?.photos || {};
+        const moving = (photos.pending && photos.copied) || (areaPhotos.pending && areaPhotos.copied);
+        if (!moving) break;
+        setProgress(`Copying photos: ${number((photos.stored || 0) + (areaPhotos.stored || 0))} of ${number((photos.total || 0) + (areaPhotos.total || 0))} done…`);
       }
     } catch (fault) {
       setError(fault.message);
@@ -76,13 +78,20 @@ export default function SyncClient({ initial, airtableReady, photosReady }) {
         <>
           <dl className="sync-figures">
             <div><dt>Last synced</dt><dd>{when(status.at)}</dd></div>
-            <div><dt>Plots on the site</dt><dd>{number(status.shown)}</dd><small>of {number(status.rows)} rows in the Land view</small></div>
+            <div><dt>Plots on the site</dt><dd>{number(status.shown)}</dd><small>of {number(status.rows)} rows in the Land view{status.notLive ? `; ${number(status.notLive)} are not marked Live in Airtable` : ""}</small></div>
             <div><dt>In the last run</dt><dd>{number(status.added)} new</dd><small>{number(status.changed)} changed · {number(status.removed)} removed</small></div>
             <div>
               <dt>Photos</dt>
               <dd>{number(photos?.stored)} of {number(photos?.total)}</dd>
               <small>{photos?.pending ? `${number(photos.pending)} still to copy. Press Sync now.` : `on ${number(status.withPhotos)} plots`}</small>
             </div>
+            {status.places ? (
+              <div>
+                <dt>Areas and agents</dt>
+                <dd>{status.places.error ? "Not read" : `${number(status.places.places)} places, ${number(status.places.agents)} agents`}</dd>
+                <small>{status.places.error || (status.places.photos?.pending ? `${number(status.places.photos.pending)} pictures still to copy. Press Sync now.` : `${number(status.places.photos?.stored)} pictures`)}</small>
+              </div>
+            ) : null}
           </dl>
           {photos?.note && photosReady ? <p className="sync-alert">{photos.note}</p> : null}
 

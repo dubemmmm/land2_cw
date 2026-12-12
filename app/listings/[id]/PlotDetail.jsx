@@ -13,7 +13,7 @@ const FONT = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125
 
 // One plot. It leads with what a plot's own sign says: how big, how much and
 // who to call. The facts and the seller's words follow, then similar plots.
-export default function PlotDetail({ listing, photos, facts, area, areaCount, similar, similarBySize, base = "/listings", children }) {
+export default function PlotDetail({ listing, photos, areaViews = null, agent = null, facts, area, areaCount, similar, similarBySize, base = "/listings", children }) {
   const { money } = useCurrency();
   const price = headlinePrice(listing, money);
   const offMarket = listing.listingStatus !== "Available" ? listing.listingStatus : "";
@@ -41,7 +41,7 @@ export default function PlotDetail({ listing, photos, facts, area, areaCount, si
       </header>
 
       <div className="lp-top">
-        <Gallery photos={photos} title={listing.title} size={size} />
+        <Gallery photos={photos} areaViews={areaViews} title={listing.title} size={size} />
 
         <aside className="lp-sign" aria-label="Price and contact">
           <p className="lp-price">
@@ -56,10 +56,13 @@ export default function PlotDetail({ listing, photos, facts, area, areaCount, si
 
           {listing.agentName || digits ? (
             <div className="lp-call">
-              <p>
-                {digits ? "Call" : "Listed by"} <b>{listing.agentName || "CW Real Estate"}</b>
-                {listing.agentName ? " at CW Real Estate" : ""}
-              </p>
+              <div className="lp-agent">
+                {agent?.photo ? <img src={agent.photo} alt="" loading="lazy" /> : null}
+                <p>
+                  {digits ? "Call" : "Listed by"} <b>{listing.agentName || "CW Real Estate"}</b>
+                  <span>{agent?.role || "CW Real Estate"}</span>
+                </p>
+              </div>
               {digits ? (
                 <>
                   <a className="lp-phone" href={`tel:+${digits}`}>{listing.agentPhone}</a>
@@ -114,11 +117,13 @@ export default function PlotDetail({ listing, photos, facts, area, areaCount, si
   );
 }
 
-// The plot's pictures, one at a time and never cropped. With none, the size
-// is lettered on a plate, as on the listings page.
-function Gallery({ photos, title, size }) {
+// The plot's pictures, one at a time and never cropped. A plot with none is
+// shown a view of its part of the area, with a line saying that is what it is.
+// Where there is not even that, the size is lettered on a plate.
+function Gallery({ photos, areaViews, title, size }) {
   const [at, setAt] = useState(0);
-  if (!photos.length) {
+  const shownSet = photos.length ? photos : areaViews?.photos || [];
+  if (!shownSet.length) {
     return (
       <div className="lp-gallery is-plate">
         <Picture listing={{ photo: null }} size={size} />
@@ -126,15 +131,17 @@ function Gallery({ photos, title, size }) {
       </div>
     );
   }
-  const shown = photos[Math.min(at, photos.length - 1)];
+  const own = photos.length > 0;
+  const shown = shownSet[Math.min(at, shownSet.length - 1)];
   return (
     <div className="lp-gallery">
-      <a className="lp-shot" href={shown} target="_blank" rel="noreferrer" style={{ "--pic": `url(${JSON.stringify(shown)})` }} aria-label="Open this picture at full size">
-        <img src={shown} alt={`${title}, picture ${at + 1} of ${photos.length}`} />
+      <a className={`lp-shot ${own ? "" : "is-view"}`} href={shown} target="_blank" rel="noreferrer" style={{ "--pic": `url(${JSON.stringify(shown)})` }} aria-label="Open this picture at full size">
+        <img src={shown} alt={own ? `${title}, picture ${at + 1} of ${shownSet.length}` : `A view of ${areaViews.name}`} />
       </a>
-      {photos.length > 1 ? (
-        <ul className="lp-thumbs" aria-label="Pictures of this plot">
-          {photos.map((src, index) => (
+      {own ? null : <p>A view of {areaViews.name}, not of this plot. The seller has not added a photo or plan.</p>}
+      {shownSet.length > 1 ? (
+        <ul className="lp-thumbs" aria-label={own ? "Pictures of this plot" : `Views of ${areaViews.name}`}>
+          {shownSet.map((src, index) => (
             <li key={src}>
               <button type="button" className={index === at ? "is-on" : ""} aria-pressed={index === at} aria-label={`Show picture ${index + 1}`} onClick={() => setAt(index)}>
                 <img src={src} alt="" loading="lazy" />

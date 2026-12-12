@@ -274,6 +274,18 @@
   font-weight: 500;
 }
 
+.ls-choices button small {
+  margin-left: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-choices button.is-on small {
+  color: rgba(255, 255, 255, 0.72);
+}
+
 .ls-choices button:hover {
   border-color: var(--navy);
 }
@@ -1254,6 +1266,12 @@ button.ls-tool:hover {
   font-size: 24cqw;
 }
 
+/* A view of the area fills its frame: it is a photograph, with no edges to keep. */
+.lp-shot.is-view img {
+  object-fit: cover;
+}
+
+.lp-gallery > p,
 .lp-gallery.is-plate p {
   margin: 10px 0 0;
   color: var(--muted);
@@ -1371,15 +1389,37 @@ button.ls-tool:hover {
   border-top: 2px solid var(--navy);
 }
 
-.lp-call p {
+.lp-agent {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+.lp-agent img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  background: var(--ls-wall);
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.lp-agent p {
   margin: 0;
   color: var(--muted);
   font-size: 15px;
 }
 
-.lp-call p b {
+.lp-agent p b {
   color: var(--ink);
   font-weight: 600;
+}
+
+.lp-agent p span {
+  display: block;
+  font-size: 13.5px;
 }
 
 .lp-phone {
@@ -2012,6 +2052,19 @@ button.ls-tool:hover {
   max-height: 440px;
   border-radius: 6px;
   object-fit: cover;
+}
+
+.bt-area-more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.bt-area-photo .bt-area-more img {
+  aspect-ratio: 3 / 2;
+  max-height: none;
+  border-radius: 4px;
 }
 
 .bt-area-photo figcaption {

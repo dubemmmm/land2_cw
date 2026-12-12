@@ -24,6 +24,9 @@ const PART_OF = {
   ajah: "lekki",
   "ibeju-lekki": "lekki"
 };
+// A part of an area (Old Ikoyi, Admiralty Way) is offered as a filter once this many plots are in it.
+const PART_FROM = 3;
+const slug = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const SORTS = [
   { id: "newest", label: "Newest" },
   { id: "price-low", label: "Lowest price" },
@@ -40,8 +43,9 @@ function valuesOf(listings, field) {
 
 // The listings page: filters in a panel that can be put away, plots as pictures
 // or as a table. On a phone the panel slides over the page instead.
-export default function ListingsTemplate({ listings, areas, fx = null, basePath = "/listings", initialArea = "all", initialBudget = 0, isAdmin = false }) {
+export default function ListingsTemplate({ listings, areas, fx = null, basePath = "/listings", initialArea = "all", initialBudget = 0, initialPart = "", isAdmin = false }) {
   const [area, setArea] = useState(areas.some((item) => item.id === initialArea) ? initialArea : "all");
+  const [part, setPart] = useState(initialPart);
   const [query, setQuery] = useState("");
   const [budgetStop, setBudgetStop] = useState(() => budgetStopFor(initialBudget));
   const [landUse, setLandUse] = useState("");
@@ -98,6 +102,21 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
   const offers = useMemo(() => valuesOf(mine, "offerType"), [mine]);
   const documents = useMemo(() => valuesOf(mine, "titleDocument").slice(0, 6), [mine]);
   const current = placeById.get(area) || null;
+  // The named parts of the chosen area, busiest first: [{ id, name, count }].
+  const parts = useMemo(() => {
+    if (!current) return [];
+    const counts = new Map();
+    for (const listing of mine) {
+      if (listing.neighborhoodId !== current.id || !listing.estate || listing.estate === current.name) continue;
+      const id = slug(listing.estate);
+      counts.set(id, { id, name: listing.estate, count: (counts.get(id)?.count || 0) + 1 });
+    }
+    const found = [...counts.values()].filter((item) => item.count >= PART_FROM || item.id === part).sort((a, b) => b.count - a.count);
+    // One part holding every plot in the area is no choice at all.
+    const inArea = mine.filter((listing) => listing.neighborhoodId === current.id).length;
+    return found.length === 1 && found[0].count === inArea && !part ? [] : found;
+  }, [current, mine, part]);
+  const currentPart = parts.find((item) => item.id === part) || null;
 
   const { currency, rate, money } = useCurrency();
   const inDollars = currency === "USD" && rate > 0;
@@ -110,6 +129,7 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
     return mine
       .filter((listing) => {
         if (current && listing.neighborhoodId !== current.id) return false;
+        if (currentPart && slug(listing.estate) !== currentPart.id) return false;
         if (budget && !(listing.askingPrice > 0 && listing.askingPrice <= budget)) return false;
         if (landUse && listing.landUse !== landUse) return false;
         if (offer && listing.offerType !== offer) return false;
@@ -123,25 +143,39 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
         if (sortBy === "size-high") return b.sizeSqm - a.sizeSqm;
         return String(b.listedAt).localeCompare(String(a.listedAt));
       });
-  }, [budget, current, landUse, mine, offer, query, sortBy, titleDoc]);
+  }, [budget, current, currentPart, landUse, mine, offer, query, sortBy, titleDoc]);
 
   useEffect(() => {
     setShown(PAGE_SIZE);
-  }, [area, budgetStop, landUse, offer, query, sortBy, titleDoc, view]);
+  }, [area, budgetStop, landUse, offer, part, query, sortBy, titleDoc, view]);
+
+  // The address keeps the area and the part, so a filtered list can be shared.
+  function address(location, within) {
+    const params = new URLSearchParams(window.location.search);
+    if (location === "all") params.delete("location");
+    else params.set("location", location);
+    if (within) params.set("part", within);
+    else params.delete("part");
+    const search = params.toString();
+    window.history.replaceState(null, "", search ? `${basePath}?${search}` : basePath);
+  }
 
   function choose(next) {
     const value = next === area ? "all" : next;
     setArea(value);
-    const params = new URLSearchParams(window.location.search);
-    if (value === "all") params.delete("location");
-    else params.set("location", value);
-    const search = params.toString();
-    window.history.replaceState(null, "", search ? `${basePath}?${search}` : basePath);
+    setPart("");
+    address(value, "");
+  }
+
+  function choosePart(next) {
+    setPart(next);
+    address(area, next);
   }
 
   // Every choice in force, each with the way to undo it.
   const chosen = [
     current ? { label: current.name, clear: () => choose("all") } : null,
+    currentPart ? { label: currentPart.name, clear: () => choosePart("") } : null,
     budget ? { label: `Up to ${budgetText}`, clear: () => setBudgetStop(BUDGETS.length - 1) } : null,
     landUse ? { label: landUse, clear: () => setLandUse("") } : null,
     offer ? { label: offer, clear: () => setOffer("") } : null,
@@ -187,6 +221,20 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
               </div>
             </section>
 
+            {parts.length ? (
+              <section className="ls-group">
+                <h3>Part of {current.name}</h3>
+                <div className="ls-choices" role="group" aria-label={`Part of ${current.name}`}>
+                  <button type="button" className={!currentPart ? "is-on" : ""} aria-pressed={!currentPart} onClick={() => choosePart("")}>All of {current.name}</button>
+                  {parts.map((item) => (
+                    <button type="button" className={item.id === part ? "is-on" : ""} aria-pressed={item.id === part} onClick={() => choosePart(item.id === part ? "" : item.id)} key={item.id}>
+                      {item.name} <small>{item.count}</small>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
             <section className="ls-group">
               <h3><label htmlFor="ls-budget">Budget</label></h3>
               <p className="ls-budget">{budget ? <>Up to <b>{budgetText}</b></> : <b>Any budget</b>}</p>
@@ -219,7 +267,7 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
 
       <div className="ls-main">
         <header className="ls-head">
-          <h1>Land for sale in {current ? current.name : "Lagos"}</h1>
+          <h1>Land for sale in {currentPart ? currentPart.name : current ? current.name : "Lagos"}</h1>
           <p>
             <b>{plots}</b>
             {chosen.length ? " match." : "."}
