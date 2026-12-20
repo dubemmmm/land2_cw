@@ -587,8 +587,44 @@ button.ls-tool:hover {
   font-family: var(--ls-font);
 }
 
+/* The map keeps its own colours, a little softened under the price circles. */
 .ls-map .leaflet-tile-pane {
-  filter: grayscale(1) contrast(0.86) brightness(1.08);
+  filter: saturate(0.85) brightness(1.03);
+}
+
+.ls-map-key {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  bottom: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 0;
+  width: 220px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1px 4px rgba(17, 29, 66, 0.2);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-map-key p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.ls-map-key i {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.ls-map-key span:last-child {
+  text-align: right;
 }
 
 .ls-pin {
@@ -605,8 +641,8 @@ button.ls-tool:hover {
 }
 
 .ls-pin.is-on {
-  background: var(--navy);
-  box-shadow: 0 0 0 3px rgba(17, 29, 66, 0.25), 0 4px 12px rgba(17, 29, 66, 0.3);
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--navy), 0 4px 12px rgba(17, 29, 66, 0.3);
 }
 
 .ls-pin span {

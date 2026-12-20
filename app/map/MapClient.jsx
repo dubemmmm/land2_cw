@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LocateFixed, Minus, Plus, Search } from "lucide-react";
-import ConfidenceLegend from "@/components/ConfidenceLegend";
-import { averageConfidence, confidenceLevel, confidencePattern, confidenceScore } from "@/lib/metrics";
+import { confidenceLevel, confidencePattern, confidenceScore } from "@/lib/metrics";
+import { PRICE_GRADIENT, priceScale } from "@/lib/priceColour";
 import { areaPhoto, photoCredits } from "@/lib/photos";
 import { useCurrency } from "@/components/Currency";
 
@@ -16,7 +16,7 @@ const MIN_SIDE = 16;
 const MAX_SIDE = 52;
 const UNPRICED_SIDE = 12;
 
-export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) {
+export default function MapClient({ initialNeighborhoods, prices = NO_PRICES, isAdmin = false }) {
   const [records, setRecords] = useState(initialNeighborhoods);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
@@ -31,8 +31,11 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
   const { money } = useCurrency();
 
   const trackedRecords = useMemo(
-    () => records.filter((n) => confidenceScore(n) >= 40).sort((a, b) => confidenceScore(b) - confidenceScore(a)),
-    [records]
+    // Every area with a price is on the map, dearest first; an unpriced one only once it has been graded.
+    () => records
+      .filter((n) => Number(prices[n.id]) > 0 || confidenceScore(n) >= 40)
+      .sort((a, b) => (Number(prices[b.id]) || 0) - (Number(prices[a.id]) || 0)),
+    [records, prices]
   );
 
   const filtered = useMemo(() => {
@@ -51,6 +54,9 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
     [trackedRecords, prices]
   );
 
+  // Colour follows price per m², on one ramp for the whole map.
+  const scale = useMemo(() => priceScale(trackedRecords.map((n) => prices[n.id])), [trackedRecords, prices]);
+
   // The selection follows the visible list: if the chosen location is filtered
   // out, the first visible one takes its place.
   const selected = filtered.find((n) => n.id === selectedId) || filtered[0] || null;
@@ -64,6 +70,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
       drawLocations(L, layerRef.current, filtered, {
         prices,
         maxPrice,
+        scale,
         selectedId: selectedKey,
         onSelect: setSelectedId,
         money
@@ -79,7 +86,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
     return () => {
       cancelled = true;
     };
-  }, [filtered, prices, maxPrice, selectedKey, money]);
+  }, [filtered, prices, maxPrice, scale, selectedKey, money]);
 
   useEffect(() => {
     let cancelled = false;
@@ -151,8 +158,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
       <header className="map-head">
         <h1 className="cw-h2">Lagos land map</h1>
         <p>
-          {trackedRecords.length} {trackedRecords.length === 1 ? "location" : "locations"} tracked, with an average data
-          confidence of {averageConfidence(trackedRecords)} out of 100.
+          {trackedRecords.length} parts of Lagos, coloured by what sellers are asking for a square metre of land.
         </p>
       </header>
 
@@ -160,8 +166,14 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
         <div className="map-canvas" ref={mapRef} />
 
         <div className="map-key">
-          <p>Square size shows price per m². Colour shows data confidence.</p>
-          <ConfidenceLegend />
+          <p>Price of a square metre. The darker and larger the square, the dearer the land.</p>
+          {scale.max ? (
+            <div className="map-ramp">
+              <i style={{ background: PRICE_GRADIENT }} aria-hidden="true" />
+              <span>{money(scale.min)}</span>
+              <span>{money(scale.max)}</span>
+            </div>
+          ) : null}
         </div>
 
         <div className="map-controls">
@@ -244,7 +256,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
                   aria-pressed={isSelected}
                   onClick={() => selectFromList(n)}
                 >
-                  <i className={`sq-pat sq-pat-${confidencePattern(score)}`} aria-hidden="true" />
+                  <i className="map-swatch" style={{ background: scale.colour(price) }} aria-hidden="true" />
                   <span className="map-location-text">
                     <strong>{n.name}</strong>
                     <span>{n.jurisdiction} · {level} {score}</span>
@@ -263,26 +275,28 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES }) 
           )}
         </div>
 
+        {isAdmin ? (
         <footer className="map-panel-foot">
-          {creating ? (
-            <form className="map-create-form" onSubmit={createLocation}>
-              <label className="cw-field">Neighborhood name<input className="cw-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus /></label>
-              <label className="cw-field">Jurisdiction<input className="cw-input" value={form.jurisdiction} onChange={(e) => setForm({ ...form, jurisdiction: e.target.value })} /></label>
-              <div className="map-create-actions">
-                <button className="cw-btn cw-btn-navy cw-btn-sm" type="submit">Create</button>
-                <button className="cw-btn cw-btn-soft cw-btn-sm" type="button" onClick={() => setCreating(false)}>Cancel</button>
-              </div>
-            </form>
-          ) : (
-            <>
-              <span>Add a neighborhood to track</span>
-              <button className="cw-btn cw-btn-navy cw-btn-sm" type="button" onClick={() => setCreating(true)} aria-label="Add neighborhood">
-                <Plus size={16} />
-                Add
-              </button>
-            </>
-          )}
-        </footer>
+            {creating ? (
+              <form className="map-create-form" onSubmit={createLocation}>
+                <label className="cw-field">Neighborhood name<input className="cw-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus /></label>
+                <label className="cw-field">Jurisdiction<input className="cw-input" value={form.jurisdiction} onChange={(e) => setForm({ ...form, jurisdiction: e.target.value })} /></label>
+                <div className="map-create-actions">
+                  <button className="cw-btn cw-btn-navy cw-btn-sm" type="submit">Create</button>
+                  <button className="cw-btn cw-btn-soft cw-btn-sm" type="button" onClick={() => setCreating(false)}>Cancel</button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <span>Add a neighborhood to track</span>
+                <button className="cw-btn cw-btn-navy cw-btn-sm" type="button" onClick={() => setCreating(true)} aria-label="Add neighborhood">
+                  <Plus size={16} />
+                  Add
+                </button>
+              </>
+            )}
+          </footer>
+        ) : null}
       </aside>
     </div>
   );
@@ -308,9 +322,9 @@ function escapeHtml(value) {
   ));
 }
 
-// One outline and one square per location. Colours and fills come from
-// map.css (.map-area, .map-sq-*), so nothing is hardcoded here.
-function drawLocations(L, group, records, { prices, maxPrice, selectedId, onSelect, money }) {
+// One outline and one square per location, both in the colour of its price
+// per m² (lib/priceColour.js). The chosen one gets a navy edge.
+function drawLocations(L, group, records, { prices, maxPrice, scale, selectedId, onSelect, money }) {
   group.clearLayers();
   records.forEach((n) => {
     const score = confidenceScore(n);
@@ -320,7 +334,15 @@ function drawLocations(L, group, records, { prices, maxPrice, selectedId, onSele
 
     const outline = n.geometry?.polygon;
     if (Array.isArray(outline) && outline.length > 2) {
-      L.polygon(outline, { className: `map-area${isSelected ? " is-selected" : ""}`, weight: 1.2 })
+      const colour = scale.colour(price);
+      L.polygon(outline, {
+        className: `map-area${isSelected ? " is-selected" : ""}`,
+        color: isSelected ? "#111d42" : colour,
+        weight: isSelected ? 3 : 2,
+        fillColor: colour,
+        fillOpacity: isSelected ? 0.5 : 0.34,
+        dashArray: price ? null : "5 5"
+      })
         .on("click", select)
         .addTo(group);
     }
@@ -330,7 +352,7 @@ function drawLocations(L, group, records, { prices, maxPrice, selectedId, onSele
     const side = squareSide(price, maxPrice);
     const icon = L.divIcon({
       className: `map-sq-icon${isSelected ? " is-selected" : ""}`,
-      html: `<span class="map-sq map-sq-${confidencePattern(score)}"></span>`,
+      html: `<span class="map-sq${price ? "" : " map-sq-none"}" style="background-color:${scale.colour(price)}"></span>`,
       iconSize: [side, side],
       iconAnchor: [side / 2, side / 2]
     });
@@ -338,7 +360,7 @@ function drawLocations(L, group, records, { prices, maxPrice, selectedId, onSele
 
     L.marker(center, {
       icon,
-      title: `${n.name}: ${confidenceLevel(score)} confidence`,
+      title: price ? `${n.name}: ${money(price)} per m²` : `${n.name}: no price yet`,
       keyboard: true,
       riseOnHover: true,
       // Smaller squares sit above larger ones so none is hidden.

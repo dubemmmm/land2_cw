@@ -78,7 +78,7 @@ export default function SyncClient({ initial, airtableReady, photosReady }) {
         <>
           <dl className="sync-figures">
             <div><dt>Last synced</dt><dd>{when(status.at)}</dd></div>
-            <div><dt>Plots on the site</dt><dd>{number(status.shown)}</dd><small>of {number(status.rows)} rows in the Land view{status.notLive ? `; ${number(status.notLive)} are not marked Live in Airtable` : ""}</small></div>
+            <div><dt>Plots on the site</dt><dd>{number(status.shown)}</dd><small>of {number(status.rows)} rows in the Land view</small></div>
             <div><dt>In the last run</dt><dd>{number(status.added)} new</dd><small>{number(status.changed)} changed · {number(status.removed)} removed</small></div>
             <div>
               <dt>Photos</dt>

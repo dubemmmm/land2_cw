@@ -1,5 +1,5 @@
 import AppShell from "@/components/AppShell";
-import { requirePortalPage } from "@/lib/auth";
+import { getAdminSession } from "@/lib/auth";
 import { loadMarket } from "@/lib/landBible";
 import { getNeighborhoods } from "@/lib/neighborhoodStore";
 import MapClient from "./MapClient";
@@ -7,11 +7,11 @@ import MapClient from "./MapClient";
 export const dynamic = "force-dynamic";
 
 export default async function MapPage() {
-  await requirePortalPage("/map");
-  const [neighborhoods, marketData] = await Promise.all([getNeighborhoods(), loadMarket()]);
+  // Anyone can open the map; only staff can add a place to it.
+  const [neighborhoods, marketData, admin] = await Promise.all([getNeighborhoods(), loadMarket(), getAdminSession()]);
   return (
     <AppShell active="map">
-      <MapClient initialNeighborhoods={neighborhoods} prices={buildPrices(neighborhoods, marketData)} />
+      <MapClient initialNeighborhoods={neighborhoods} prices={buildPrices(neighborhoods, marketData)} isAdmin={Boolean(admin)} />
     </AppShell>
   );
 }
