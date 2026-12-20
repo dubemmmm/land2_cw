@@ -52,9 +52,10 @@
   font-family: var(--font-sans);
 }
 
-/* Standard OSM tiles, greyed so the squares carry the colour */
+/* Standard OSM tiles in their own colours: blue lagoon, green land. Slightly
+   softened so the price colours on top stay the loudest thing. */
 .map-canvas .leaflet-tile-pane {
-  filter: grayscale(1) contrast(0.86) brightness(1.08);
+  filter: saturate(0.85) brightness(1.03);
 }
 
 .map-canvas.leaflet-container .leaflet-control-attribution {
@@ -69,30 +70,18 @@
 }
 
 /* ---------- Leaflet: neighbourhood outlines ---------- */
+/* Stroke and fill colours are set per area, from its price (MapClient). */
 .map-canvas path.map-area {
-  stroke: var(--navy);
-  stroke-opacity: 0.45;
-  fill: var(--navy);
-  fill-opacity: 0.04;
-  transition: fill-opacity 140ms ease, stroke-opacity 140ms ease;
+  transition: fill-opacity 140ms ease;
 }
 
 .map-canvas path.map-area:hover {
-  stroke-opacity: 0.9;
-  fill-opacity: 0.08;
-}
-
-.map-canvas path.map-area.is-selected {
-  stroke: var(--accent);
-  stroke-opacity: 1;
-  stroke-width: 2;
-  fill: var(--accent);
-  fill-opacity: 0.08;
+  fill-opacity: 0.55;
 }
 
 /* ---------- Leaflet: price squares ----------
    Side length is set per marker (area follows price per m²).
-   Colour follows data confidence: green high, amber medium, grey low, white none. */
+   Colour follows price too, set per marker; dashed means no price yet. */
 .map-sq-icon {
   border: 0;
   background: transparent;
@@ -106,18 +95,6 @@
   border-radius: 3px;
   background-color: var(--card);
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
-}
-
-.map-sq-solid {
-  background-color: var(--green);
-}
-
-.map-sq-hatch {
-  background-color: var(--amber);
-}
-
-.map-sq-dot {
-  background-color: var(--muted);
 }
 
 .map-sq-none {
@@ -135,7 +112,7 @@
 }
 
 .map-sq-icon.is-selected .map-sq {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--navy);
   outline-offset: 2px;
 }
 
@@ -193,6 +170,33 @@
   margin: 0;
   color: var(--ink);
   font: 400 13px/1.4 var(--font-sans);
+}
+
+/* The price ramp: a bar of colour with the lowest and highest price under it. */
+.map-ramp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 0;
+  min-width: 220px;
+  color: var(--muted);
+  font: 500 12.5px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.map-ramp i {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.map-ramp span:last-child {
+  text-align: right;
+}
+
+.map-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
 }
 
 .map-controls {

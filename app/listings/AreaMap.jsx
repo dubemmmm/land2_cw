@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useCurrency } from "@/components/Currency";
+import { PRICE_GRADIENT, priceScale } from "@/lib/priceColour";
 
-/* ---------- The map: one circle per area, sized by how many plots are there ---------- */
+/* ---------- The map: one circle per area, sized by how many plots are there
+   and coloured by the typical price of a square metre ---------- */
 export default function AreaMap({ areas, selected, onChoose }) {
   const nodeRef = useRef(null);
   const mapRef = useRef(null);
@@ -13,6 +16,8 @@ export default function AreaMap({ areas, selected, onChoose }) {
   chooseRef.current = onChoose;
   const [ready, setReady] = useState(false);
   const most = Math.max(1, ...areas.map((item) => item.count));
+  const scale = useMemo(() => priceScale(areas.map((item) => item.median)), [areas]);
+  const { money } = useCurrency();
 
   useEffect(() => {
     let cancelled = false;
@@ -46,19 +51,19 @@ export default function AreaMap({ areas, selected, onChoose }) {
       const size = Math.round(34 + 40 * Math.sqrt(item.count / most));
       const on = selected === item.id;
       const marker = L.marker(item.center, {
-        title: `${item.name}: ${item.count} plots`,
+        title: `${item.name}: ${item.count} plots${item.median ? `, about ${money(item.median)} per m²` : ""}`,
         zIndexOffset: on ? 1000 : 0,
         icon: L.divIcon({
           className: "",
           iconSize: [size, size],
           iconAnchor: [size / 2, size / 2],
-          html: `<div class="ls-pin ${on ? "is-on" : ""}" style="width:${size}px;height:${size}px">${item.count}<span>${item.name}</span></div>`
+          html: `<div class="ls-pin ${on ? "is-on" : ""}" style="width:${size}px;height:${size}px;background:${scale.colour(item.median)};color:${scale.ink(item.median)}">${item.count}<span>${item.name}</span></div>`
         })
       }).addTo(map);
       marker.on("click", () => chooseRef.current(item.id));
       return marker;
     });
-  }, [areas, most, ready, selected]);
+  }, [areas, money, most, ready, scale, selected]);
 
   // Frame the chosen area, or all of them. The first framing has nothing to
   // glide from, so it is set outright.
@@ -73,5 +78,17 @@ export default function AreaMap({ areas, selected, onChoose }) {
     framedRef.current = true;
   }, [areas, ready, selected]);
 
-  return <div className="ls-map-canvas" ref={nodeRef} />;
+  return (
+    <>
+      <div className="ls-map-canvas" ref={nodeRef} />
+      {scale.max ? (
+        <div className="ls-map-key">
+          <p>Typical price of a square metre</p>
+          <i style={{ background: PRICE_GRADIENT }} aria-hidden="true" />
+          <span>{money(scale.min)}</span>
+          <span>{money(scale.max)}</span>
+        </div>
+      ) : null}
+    </>
+  );
 }

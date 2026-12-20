@@ -35,10 +35,11 @@ export function AreaSentence({ listing, area }) {
       ? <>There are too few priced listings in {listing.neighborhoodName} to give a median asking price.</>
       : null;
   }
-  const basis = <>the median asking price of {money(area.median)} per m² across {area.pricedCount} {listing.neighborhoodName} listings</>;
+  const recent = area.recentMonths ? ` from the last ${area.recentMonths} months` : "";
+  const basis = <>the median asking price of {money(area.median)} per m² across {area.pricedCount} {listing.neighborhoodName} listings{recent}</>;
   const diff = againstMedian(listing, area.median);
   if (diff === null) {
-    return <>For comparison, the median asking price across {area.pricedCount} {listing.neighborhoodName} listings for sale is {money(area.median)} per m².</>;
+    return <>For comparison, the median asking price across {area.pricedCount} {listing.neighborhoodName} listings for sale{recent} is {money(area.median)} per m².</>;
   }
   if (Math.abs(diff) < 3) return <>That is in line with {basis}.</>;
   return <>That is {Math.abs(diff)}% {diff > 0 ? "above" : "below"} {basis}.</>;

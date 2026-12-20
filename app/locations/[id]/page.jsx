@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import AppShell from "@/components/AppShell";
-import { getAdminSession, requirePortalPage } from "@/lib/auth";
+import { getAdminSession, getPortalSession } from "@/lib/auth";
 import { loadMarket } from "@/lib/landBible";
 import { getAreaStats } from "@/lib/listingStats";
 import { getLandListings } from "@/lib/listingStore";
@@ -13,14 +13,16 @@ export const dynamic = "force-dynamic";
 
 export default async function LocationDetailPage({ params }) {
   const { id } = await params;
-  await requirePortalPage(`/locations/${id}`);
-  const neighborhood = await getNeighborhood(id);
-  if (!neighborhood) notFound();
+  // Anyone can read an area page. Team notes and research documents are for
+  // people with an account, so a visitor who is not signed in is not sent them.
+  const [found, session] = await Promise.all([getNeighborhood(id), getPortalSession()]);
+  if (!found) notFound();
+  const neighborhood = session ? found : { ...found, notes: [] };
   const [marketData, areaStats, admin, resources, neighborhoods, listings, places] = await Promise.all([
     loadMarket(),
     getAreaStats(id),
     getAdminSession(),
-    getClientResources({ targetType: "neighborhood", targetId: id }),
+    session ? getClientResources({ targetType: "neighborhood", targetId: id }) : [],
     getNeighborhoods(),
     getLandListings({ summary: true }),
     getPlaces()

@@ -117,7 +117,7 @@ export default async function ListingPage({ params }) {
         areaViews={photos.length ? null : viewsFor(listing, places)}
         agent={agent}
         facts={facts}
-        area={area ? { median: area.median, low: area.lowerQuartile, high: area.upperQuartile, pricedCount: area.pricedCount, count: area.count } : null}
+        area={area ? { median: area.median, low: area.lowerQuartile, high: area.upperQuartile, pricedCount: area.pricedCount, count: area.count, recentMonths: area.recentOnly ? area.priceWindowMonths : 0 } : null}
         areaCount={inArea.length}
         similar={similar.map((item) => forCard(item, stock))}
         similarBySize={listing.sizeSqm > 0}
