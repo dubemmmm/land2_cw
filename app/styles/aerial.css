@@ -1,0 +1,277 @@
+/* The view from above shown for a plot with no photo of its own
+   (components/AerialView.jsx). It fills a positioned parent of any shape. */
+
+.av {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  container-type: size;
+  border-radius: inherit;
+  background: var(--navy-700);
+  color: #ffffff;
+  isolation: isolate;
+}
+
+/* The drawing keeps its own shape and covers the frame, as a photo would. */
+.av-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, calc(100cqh * var(--av-wide)));
+  aspect-ratio: var(--av-ratio);
+  transform: translate(-50%, -50%);
+}
+
+.av-stage img,
+.av-inset img {
+  position: absolute;
+  right: auto;
+  bottom: auto;
+  display: block;
+  object-fit: fill;
+  /* A hair over, so no line shows where two tiles meet. */
+  width: calc(var(--w) + 0.6px);
+  height: calc(var(--h) + 0.6px);
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.av-stage svg,
+.av-inset svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Everything outside the area is dimmed, so the area reads first. */
+.av-veil {
+  fill: var(--navy-700);
+  fill-opacity: 0.62;
+  transition: fill-opacity 0.2s ease;
+}
+
+.av-line,
+.av-part {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* With a part picked out, the area around it steps back. */
+.av-line.is-wider {
+  stroke-width: 1.25;
+  stroke-opacity: 0.75;
+  stroke-dasharray: 5 4;
+}
+
+.av-part {
+  fill: rgba(255, 255, 255, 0.24);
+}
+
+/* Darkens the bottom edge under the lettering. */
+.av-card.is-lettered::after,
+.av-page.is-lettered::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(to top, rgba(12, 21, 50, 0.78), rgba(12, 21, 50, 0));
+  pointer-events: none;
+}
+
+.av-tag,
+.av-size,
+.av-inset {
+  position: absolute;
+  z-index: 1;
+}
+
+.av-tag {
+  top: 3cqw;
+  left: 3cqw;
+  display: block;
+  max-width: 78cqw;
+  padding: 0.5em 0.75em;
+  border-radius: 4px;
+  background: rgba(12, 21, 50, 0.82);
+  font-size: clamp(10px, 3.1cqw, 13px);
+  line-height: 1.25;
+}
+
+.av-tag b {
+  display: block;
+  font-weight: 600;
+}
+
+.av-tag span {
+  display: block;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* The size, lettered the way the plate letters it. */
+.av-size {
+  left: 4.5cqw;
+  bottom: 4cqw;
+  display: block;
+}
+
+.av-size b {
+  display: flex;
+  align-items: baseline;
+  gap: 0.12em;
+  font-family: var(--ls-font, inherit);
+  font-size: 15cqw;
+  font-stretch: 68%;
+  font-weight: 800;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.005em;
+  line-height: 0.86;
+  white-space: nowrap;
+}
+
+.av-size i {
+  font-size: 0.36em;
+  font-stretch: 80%;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* A street in the area, with the plot's size drawn over it. */
+.av-inset {
+  right: 3.5cqw;
+  bottom: 3.5cqw;
+  display: block;
+  width: 33cqw;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid #ffffff;
+  border-radius: 4px;
+  background: var(--navy-700);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.6);
+}
+
+.av-page .av-inset {
+  width: min(30cqw, 210px);
+}
+
+.av-plot-shade {
+  fill: rgba(255, 255, 255, 0.16);
+  stroke: rgba(12, 21, 50, 0.7);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.av-plot {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.av-beacon {
+  fill: #ffffff;
+  stroke: var(--navy-700);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.av-bar {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.av-inset-top,
+.av-inset-bar {
+  position: absolute;
+  font-size: clamp(9px, 2.6cqw, 12px);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 3px rgba(12, 21, 50, 0.95), 0 0 1px rgba(12, 21, 50, 0.95);
+}
+
+.av-inset-top {
+  top: 0;
+  left: 0;
+  padding: 0.45em 0.6em;
+  border-bottom-right-radius: 4px;
+  background: rgba(12, 21, 50, 0.82);
+  text-shadow: none;
+}
+
+.av-inset-bar {
+  bottom: 6%;
+  margin-left: 0.45em;
+}
+
+/* ---------- Where it is used ---------- */
+
+/* Find land cards, and the cards under "Similar plots". */
+.ls-pic.is-aerial::before {
+  display: none;
+}
+
+.ls-card:hover .av-veil {
+  fill-opacity: 0.42;
+}
+
+/* The plot's own page. */
+.lp-shot.is-aerial::before {
+  display: none;
+}
+
+.lp-thumbs button {
+  position: relative;
+}
+
+/* The card on the home page, which letters its own caption along the bottom,
+   so the small picture moves up out of its way. */
+.sq-plotcard-drawing .av {
+  z-index: 0;
+}
+
+.sq-plotcard-drawing .av-inset {
+  /* Below the title-document stamp in the corner. */
+  top: 46px;
+  bottom: auto;
+  width: 26cqw;
+}
+
+.lp-gallery > p small {
+  font-size: 12px;
+}
+
+.lp-gallery > p a {
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* A small card has no room for the label on the small picture. */
+@container (max-width: 250px) {
+  .av-inset {
+    width: 36cqw;
+  }
+
+  .av-inset-top {
+    display: none;
+  }
+
+  .av-tag {
+    max-width: 92cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-veil {
+    transition: none;
+  }
+}

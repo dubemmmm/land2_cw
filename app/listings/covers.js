@@ -1,4 +1,4 @@
-import { realPhoto } from "@/lib/plot";
+import { isThumbnail, realPhoto } from "@/lib/plot";
 
 // A cover used by several plots is a stock card, not a picture of any of them.
 // Pictures are told apart by file name, which Airtable keeps per upload.
@@ -16,6 +16,11 @@ export function stockCovers(listings) {
 // A plot's own pictures, with stock cards and placeholders left out.
 export function ownPhotos(listing, stock) {
   return (listing.photos || []).filter((src) => realPhoto([src]) && !stock.has(fileOf(src)));
+}
+
+// The thumbnail cards kept among a plot's pictures: shown after its photos, never as its cover.
+export function thumbnailCards(listing) {
+  return (listing.photos || []).filter(isThumbnail);
 }
 
 // Only what a card shows: several hundred listings are sent to the browser at once.

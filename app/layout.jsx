@@ -15,6 +15,7 @@ import "./styles/landing.css";
 import "./styles/responsive.css";
 import "./styles/atlas.css";
 import "./styles/land.css";
+import "./styles/aerial.css";
 import { cookies } from "next/headers";
 import { CurrencyProvider } from "@/components/Currency";
 import WhatsAppButton from "@/components/WhatsAppButton";

@@ -8,7 +8,7 @@ import { getLandListing, getLandListings } from "@/lib/listingStore";
 import { formatDate } from "@/lib/metrics";
 import { getAgentFor, getPlaces, viewsFor } from "@/lib/placeStore";
 import { formatSqm, headlinePrice } from "@/lib/plot";
-import { forCard, ownPhotos, stockCovers } from "../covers";
+import { forCard, ownPhotos, stockCovers, thumbnailCards } from "../covers";
 import PlotDetail from "./PlotDetail";
 
 export const dynamic = "force-dynamic";
@@ -113,6 +113,7 @@ export default async function ListingPage({ params }) {
           sourceUrl: listing.sourceUrl
         }}
         photos={photos}
+        cards={thumbnailCards(listing)}
         // A plot with no picture of its own is shown its part of the area, and told so.
         areaViews={photos.length ? null : viewsFor(listing, places)}
         agent={agent}

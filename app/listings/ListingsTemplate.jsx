@@ -4,7 +4,9 @@ import Link from "next/link";
 import { LayoutGrid, List, Map as MapIcon, PanelLeftClose, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AreaMap from "./AreaMap";
+import AerialView from "@/components/AerialView";
 import { rateText, useCurrency } from "@/components/Currency";
+import { AERIAL_CREDIT, hasAerial } from "@/lib/aerial";
 import { BUDGETS, USD_BUDGETS, budgetStopFor } from "@/lib/budgets";
 import { againstMedian } from "@/lib/listingMath";
 import { formatUsd } from "@/lib/money";
@@ -357,7 +359,7 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
         ) : null}
 
         <p className="ls-foot">
-          Prices are what sellers are asking, not what plots sold for. "Typical" is the middle asking price per m² in that area. A plot with no photo of its own is shown by its size.
+          Prices are what sellers are asking, not what plots sold for. "Typical" is the middle asking price per m² in that area. A plot with no photo of its own is shown as its area from above: the line is the area's boundary, not the plot, and the small picture shows the plot's size to scale, not where it is. Ask us for more about any plot. {AERIAL_CREDIT}.
           {inDollars
             ? <> Naira prices are shown in dollars at {rateText(rate)}{fx?.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</>
             : fx && mine.some((listing) => listing.converted) ? <> Dollar prices are shown in naira at {rateText(fx.rate)}{fx.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</> : null}
@@ -404,9 +406,18 @@ function useDescribed(listing, place) {
   };
 }
 
-// The plot's own photo or plan, shown whole. A plot without one is lettered
-// with its size, the way a plot is marked on its own wall.
-export function Picture({ listing, size }) {
+// The plot's own photo or plan, shown whole. A plot without one is shown as
+// its area from above when `aerial` is set, with the boundary marked and its
+// size drawn to scale. Otherwise, and for an area with no boundary on file, it
+// is lettered with its size, the way a plot is marked on its own wall.
+export function Picture({ listing, size, aerial = false }) {
+  if (!listing.photo && aerial && hasAerial(listing.neighborhoodId)) {
+    return (
+      <span className="ls-pic is-aerial">
+        <AerialView areaId={listing.neighborhoodId} areaName={listing.neighborhoodName} estate={listing.estate} sizeSqm={listing.sizeSqm} />
+      </span>
+    );
+  }
   if (!listing.photo) {
     return (
       <span className="ls-plate">
@@ -433,7 +444,7 @@ export function Card({ listing, place, base = "/listings" }) {
   return (
     <Link className={`ls-card ${offMarket ? "is-off" : ""}`} href={`${base}/${listing.id}`} prefetch={false}>
       <span className="ls-card-top">
-        <Picture listing={listing} size={size} />
+        <Picture listing={listing} size={size} aerial />
         {offMarket ? <em className="ls-off">{offMarket}</em> : null}
       </span>
       <span className="ls-price">
