@@ -5,13 +5,11 @@ import SiteFooter from "@/components/SiteFooter";
 import SqmCartogram from "@/components/SqmCartogram";
 import BudgetScale from "@/components/BudgetScale";
 import PlotCard from "@/components/PlotCard";
-import ConfidenceLegend from "@/components/ConfidenceLegend";
 import { Money, Relabel } from "@/components/Currency";
 import Distribution from "@/components/Distribution";
 import { getListingStats } from "@/lib/listingStats";
 import { getLandListings } from "@/lib/listingStore";
 import { getNeighborhoods } from "@/lib/neighborhoodStore";
-import { confidenceLegend, confidenceLevel, confidencePattern, confidenceScore } from "@/lib/metrics";
 import { areaPhoto, photo, photoCredits } from "@/lib/photos";
 import { layoutCartogram, priceBasisLabel } from "@/lib/plot";
 import { loadMarket } from "@/lib/landBible";
@@ -45,7 +43,6 @@ export default async function LandingPage() {
   const locationRows = marketProfiles
     .filter((item) => item.market.priceValue)
     .map(({ neighborhood, market }) => {
-      const score = confidenceScore(neighborhood);
       return {
         id: neighborhood.id,
         name: neighborhood.name,
@@ -56,10 +53,7 @@ export default async function LandingPage() {
         // Naira prices are converted from the figure itself, not from its rounded label.
         naira: market.trendCurrency !== "USD" ? market.priceValue : 0,
         basis: priceBasisLabel(market),
-        estates: market.estateSummary?.total ?? "—",
-        score,
-        level: confidenceLevel(score),
-        pattern: confidencePattern(score)
+        estates: market.estateSummary?.total ?? "—"
       };
     });
   const indexYear = marketProfiles[0]?.market.currentYear || new Date().getFullYear();
@@ -147,7 +141,6 @@ export default async function LandingPage() {
               <li key={row.id}>
                 <Link className="hm-tile" href={row.href}>
                   {row.photo ? <img src={row.photo} alt="" loading="lazy" /> : null}
-                  <span className="hm-tile-conf"><i className={`sq-pat sq-pat-${row.pattern}`} aria-hidden="true" />{row.level}{row.score ? ` ${row.score}` : ""}</span>
                   <span className="hm-tile-go" aria-hidden="true"><ArrowUpRight size={18} /></span>
                   <span className="hm-tile-body">
                     <strong>{row.name}</strong>
@@ -205,37 +198,24 @@ export default async function LandingPage() {
         ) : null}
       </section>
 
-      {/* Confidence: the one dark sheet, with the drawing on it. */}
-      <section className="hm-method" id="method">
-        <div className="cw-container hm-method-in">
-          <div data-mo-group="">
-            <h2>We tell you how sure each figure is</h2>
-            <p>
-              A price is only as good as its sources. Every location carries a confidence score from 0 to 100,
-              and you will see it marked the same way wherever a price appears.
-            </p>
-            <ul className="hm-key" data-mo-group="">
-              {confidenceLegend.map((item) => (
-                <li key={item.pattern}>
-                  <i className={`sq-pat sq-pat-${item.pattern}`} aria-hidden="true" />
-                  <strong>{item.level}</strong>
-                  <span>{item.meaning}</span>
-                  <em className="sq-fig">{item.range}</em>
-                </li>
-              ))}
-            </ul>
-          </div>
-          {cartogram.squares.length ? (
+      {/* The prices drawn to scale. */}
+      {cartogram.squares.length ? (
+        <section className="hm-method" id="method">
+          <div className="cw-container hm-method-in">
+            <div data-mo-group="">
+              <h2>Every neighbourhood, drawn to its price</h2>
+              <p>
+                Each square is one neighbourhood, sized by what a square metre costs there in {indexYear}.
+                The bigger the square, the higher the price. Point at one to read its figure, or open it for the full picture.
+              </p>
+              <p><Link className="cw-link" href="/listings">See the plots for sale <ArrowRight size={15} /></Link></p>
+            </div>
             <div className="hm-drawing" data-mo="rise">
-              <div className="land-hero-drawing-head">
-                <p>Price per m², {indexYear}. Bigger square, higher price.</p>
-                <ConfidenceLegend onNavy />
-              </div>
               <SqmCartogram layout={cartogram} />
             </div>
-          ) : null}
-        </div>
-      </section>
+          </div>
+        </section>
+      ) : null}
 
       {/* From a price to a plot. */}
       <section className="hm-steps">
@@ -325,7 +305,6 @@ function buildPricedLocations(marketProfiles) {
   return marketProfiles
     .filter((item) => Number(item.market.priceValue) > 0 && item.market.trendCurrency !== "USD")
     .map(({ neighborhood, market }) => {
-      const score = confidenceScore(neighborhood);
       const center = neighborhood.geometry?.center || [];
       return {
         id: neighborhood.id,
@@ -334,9 +313,6 @@ function buildPricedLocations(marketProfiles) {
         priceValue: market.priceValue,
         priceLabel: cleanPriceLabel(market.priceLabel),
         basisLabel: priceBasisLabel(market),
-        confidence: score,
-        confidenceLevel: confidenceLevel(score),
-        pattern: confidencePattern(score),
         photo: areaPhoto(neighborhood.id, neighborhood.id === "banana-island" ? 1920 : 960)?.src || null,
         lat: Number(center[0]),
         lng: Number(center[1])
@@ -383,7 +359,6 @@ const lagosFigures = [
 
 const questions = [
   { q: "Where do the prices come from?", a: "Each price per m² comes from sellers’ asking prices on plots listed now and from tracked market data. They are asking prices and estimates, and may differ from the final sale price." },
-  { q: "What does the confidence mark mean?", a: "Every location carries a score from 0 to 100 for how well its price is supported. High means it is verified against several sources, medium means it is estimated from partial records, and low means the data is thin." },
   { q: "Why do some plots show a picture from above instead of a photo?", a: "When a listing has no photos of its own, we show its area from above with the boundary marked and the plot’s size drawn to scale. It is not a photo of the plot and does not show where the plot is." },
   { q: "Can I see prices in dollars?", a: "Yes. Use the Naira and USD switch at the top of the page. Dollar prices are converted at the day’s exchange rate." },
   { q: "Is this legal, survey or valuation advice?", a: "No. Squaremeter gives you prices and checks to start from. Confirm the title, survey and value with your own professionals before you pay for land." }

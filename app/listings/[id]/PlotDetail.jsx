@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AreaSentence, FxNote } from "./PriceSentences";
 import AerialView from "@/components/AerialView";
+import EnquiryForm from "@/components/EnquiryForm";
 import { useCurrency } from "@/components/Currency";
 import { AERIAL_CREDIT, hasAerial, hasAerialPart } from "@/lib/aerial";
 import { againstMedian } from "@/lib/listingMath";
@@ -70,6 +71,7 @@ export default function PlotDetail({ listing, photos, cards = [], areaViews = nu
                 <>
                   <a className="lp-phone" href={`tel:+${digits}`}>{listing.agentPhone}</a>
                   <a className="lp-btn" href={`https://wa.me/${digits}?text=${encodeURIComponent(`Hello, I am asking about "${listing.title}".`)}`} target="_blank" rel="noreferrer">Message on WhatsApp</a>
+                  {base === "/listings" ? <a className="lp-ask" href="#enquire">Or send us an enquiry</a> : null}
                 </>
               ) : null}
             </div>
@@ -95,6 +97,8 @@ export default function PlotDetail({ listing, photos, cards = [], areaViews = nu
         ) : null}
         </div>
       </div>
+
+      {base === "/listings" ? <EnquiryForm listingId={listing.id} title={listing.title} /> : null}
 
       <section className="lp-similar" aria-labelledby="lp-similar">
         <header>

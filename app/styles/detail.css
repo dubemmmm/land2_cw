@@ -830,3 +830,159 @@
   font-style: normal;
   text-align: right;
 }
+
+/* Estates in a neighbourhood, as cards. */
+.est-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.est-grid li {
+  display: flex;
+}
+
+.est-grid + .sq-photo-credit {
+  margin-top: 14px;
+}
+
+.est-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease, translate 200ms ease;
+}
+
+.est-card:hover {
+  border-color: rgba(17, 29, 66, 0.28);
+  box-shadow: 0 14px 34px rgba(17, 29, 66, 0.1);
+  translate: 0 -3px;
+}
+
+.est-pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #11151c;
+}
+
+.est-pic > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.est-status {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--navy);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.est-go {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--navy);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.est-card:hover .est-go,
+.est-card:focus-visible .est-go {
+  opacity: 1;
+}
+
+.est-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 18px 18px;
+}
+
+.est-body > strong {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.est-body > small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.est-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  align-items: baseline;
+  margin-top: 14px;
+}
+
+.est-price b {
+  color: var(--navy);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.est-price i {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-style: normal;
+}
+
+.est-facts {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.est-facts > span {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.est-facts > span:last-child {
+  padding-bottom: 0;
+}
+
+.est-facts i {
+  flex: none;
+  color: var(--muted);
+  font-style: normal;
+}
+
+.est-facts b {
+  font-weight: 600;
+  text-align: right;
+}

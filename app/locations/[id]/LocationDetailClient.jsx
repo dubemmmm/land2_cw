@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Database, FileText, Link as LinkIcon, Pencil, Save, Share2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Database, FileText, Link as LinkIcon, Pencil, Save, Share2 } from "lucide-react";
 import { useState } from "react";
 import BudgetScale from "@/components/BudgetScale";
 import Distribution from "@/components/Distribution";
 import PlotCard from "@/components/PlotCard";
 import PriceTrace from "@/components/PriceTrace";
 import { SourcePill } from "@/components/Pills";
-import { confidenceLevel, confidencePattern, confidenceScore, formatDate } from "@/lib/metrics";
+import { formatDate } from "@/lib/metrics";
 import { againstMedianText } from "@/lib/listingMath";
 import { areaPhoto, photoCredits } from "@/lib/photos";
+import AerialView from "@/components/AerialView";
+import { AERIAL_CREDIT, hasAerial } from "@/lib/aerial";
 import { useCurrency } from "@/components/Currency";
 
 export default function LocationDetailClient({ neighborhood, place = null, neighborhoods = [], market, areaStats = null, resources = [], locationListings = [], pricedLocations = [], isAdmin = false }) {
@@ -19,9 +21,6 @@ export default function LocationDetailClient({ neighborhood, place = null, neigh
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(toDraft(neighborhood));
   const router = useRouter();
-  const score = confidenceScore(record);
-  const level = confidenceLevel(score);
-  const pattern = confidencePattern(score);
   // CW's own views of the area come first; a stand-in is used only without one.
   const views = (place?.photos || []).filter((photo) => !photo.label);
   const lead = views.length ? { src: views[0].url, place: record.name, own: true } : areaPhoto(record.id, 1920);
@@ -162,14 +161,6 @@ export default function LocationDetailClient({ neighborhood, place = null, neigh
             {landText ? <>, covering {landText} of mapped land</> : null}.{" "}
           </>
         ) : null}
-        {score ? (
-          <>
-            Our confidence in this data is{" "}
-            <span className="focus-conf"><i className={`sq-pat sq-pat-${pattern}`} aria-hidden="true" />{level.toLowerCase()}</span>, {score} out of 100.
-          </>
-        ) : (
-          <>This location has not been given a confidence score yet.</>
-        )}
       </p>
 
       <div className="focus-about">
@@ -182,12 +173,6 @@ export default function LocationDetailClient({ neighborhood, place = null, neigh
           ) : null}
           <p><Link className="cw-link" href="/map">See {record.name} on the map <ArrowRight size={15} /></Link></p>
         </div>
-        {record.recommendation?.confidenceReason ? (
-          <div>
-            <h2>Why the confidence is {level.toLowerCase()}</h2>
-            <p>{record.recommendation.confidenceReason}</p>
-          </div>
-        ) : null}
       </div>
 
       {hasLiving ? (
@@ -280,39 +265,14 @@ export default function LocationDetailClient({ neighborhood, place = null, neigh
             <h2 className="cw-h3">Estates in {record.name}</h2>
             <span>{market.estates.length} tracked</span>
           </div>
-          <div className="focus-table-wrap">
-            <table className="focus-table focus-table-wide">
-              <thead>
-                <tr>
-                  <th scope="col">Estate</th>
-                  <th scope="col">{market.currentYear} estimate</th>
-                  <th scope="col">Source price</th>
-                  <th scope="col">Land</th>
-                  <th scope="col">Use</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Plots</th>
-                  <th scope="col">Developer</th>
-                </tr>
-              </thead>
-              <tbody>
-                {market.estates.map((estate) => (
-                  <tr key={estate.id}>
-                    <th scope="row">
-                      <Link href={`/estates/${toEstateSlug(estate.id)}`}>{estate.name} <ArrowRight size={14} aria-hidden="true" /></Link>
-                      {estate.location_label ? <small>{estate.location_label}</small> : null}
-                    </th>
-                    <td className="sq-fig">{relabel(perSqmLabel(estate.current_estimated_price_label || estate.current_price_label)) || "Contact for pricing"}</td>
-                    <td className="sq-fig">{relabel(perSqmLabel(estate.current_price_label)) || "Contact for pricing"}</td>
-                    <td className="sq-fig">{mappedLand(estate.total_land_label) || "Not mapped"}</td>
-                    <td>{estate.primary_use || "Mixed use"}</td>
-                    <td>{estate.status || "Unknown"}</td>
-                    <td>{estate.available_plots || "—"}</td>
-                    <td>{estate.developer || "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="est-grid" data-mo-group="">
+            {market.estates.map((estate) => (
+              <li key={estate.id}>
+                <EstateCard estate={estate} area={record} relabel={relabel} />
+              </li>
+            ))}
+          </ul>
+          {hasAerial(record.id) ? <p className="sq-photo-credit">Each picture is {record.name} from above with its boundary marked, not a photo of the estate. {AERIAL_CREDIT}.</p> : null}
         </section>
       ) : null}
 
@@ -569,6 +529,39 @@ function toEstateSlug(id = "") {
 }
 
 // "₦1.2M/sqm est." -> "₦1.2M"
+// One estate as a card: its area from above, then its price and the facts a buyer compares.
+function EstateCard({ estate, area, relabel }) {
+  const estimate = relabel(perSqmLabel(estate.current_estimated_price_label || estate.current_price_label));
+  const picture = hasAerial(area.id) ? null : areaPhoto(area.id, 960);
+  const facts = [
+    ["Use", estate.primary_use || "Mixed use"],
+    ["Mapped land", mappedLand(estate.total_land_label)],
+    ["Plots", estate.available_plots]
+  ].filter(([, value]) => value);
+  return (
+    <Link className="est-card" href={`/estates/${toEstateSlug(estate.id)}`}>
+      <span className="est-pic">
+        {picture ? <img src={picture.src} alt="" loading="lazy" /> : <AerialView areaId={area.id} areaName={area.name} estate={estate.name} variant="thumb" />}
+        <em className="est-status">{estate.status || "Status unknown"}</em>
+        <span className="est-go" aria-hidden="true"><ArrowUpRight size={17} /></span>
+      </span>
+      <span className="est-body">
+        <strong>{estate.name}</strong>
+        <small>{estate.developer ? `By ${estate.developer}` : area.name}</small>
+        <span className="est-price">
+          <b className="sq-fig">{estimate ? estimate.replace(/\s*\/\s*m².*$/, "") : "Contact for pricing"}</b>
+          {estimate ? <i>per m²{/est/i.test(estimate) ? ", estimated" : ""}</i> : null}
+        </span>
+        <span className="est-facts">
+          {facts.map(([label, value]) => (
+            <span key={label}><i>{label}</i><b>{value}</b></span>
+          ))}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 function perSqmAmount(label = "") {
   return String(label || "").replace(/\s*\/\s*sqm.*$/i, "");
 }
