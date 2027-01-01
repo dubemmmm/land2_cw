@@ -259,7 +259,7 @@ export default function EstateDetailClient({ estate, resources = [], pricedLocat
       ) : null}
 
       {lead ? (
-        <p className="sq-photo-credit">Area views are stand-in photos from Wikimedia Commons, not photos of this estate. {photoCredits}</p>
+        <p className="sq-photo-credit">Area views are from Wikimedia Commons, Unsplash and Pexels, not photos of this estate. {photoCredits}</p>
       ) : null}
     </div>
   );

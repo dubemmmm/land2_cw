@@ -344,7 +344,7 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
           {inDollars
             ? <> Naira prices are shown in dollars at {rateText(rate)}{fx?.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</>
             : fx && mine.some((listing) => listing.converted) ? <> Dollar prices are shown in naira at {rateText(fx.rate)}{fx.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</> : null}
-          {" "}Area photos are stand-ins from Wikimedia Commons. {photoCredits}.
+          {" "}Area photos are from Wikimedia Commons, Unsplash and Pexels, not photos of the plots. {photoCredits}.
           {isAdmin ? <> <Link href="/data/listings">Listings sync</Link>.</> : null}
         </p>
       </div>

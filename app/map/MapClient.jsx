@@ -270,7 +270,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES, is
 
           {showsPhoto && (
             <p className="sq-photo-credit map-photo-credit">
-              Area views are stand-in photos from Wikimedia Commons. {photoCredits}
+              Area views are from Wikimedia Commons, Unsplash and Pexels. {photoCredits}
             </p>
           )}
         </div>

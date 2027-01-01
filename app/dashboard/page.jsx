@@ -48,7 +48,7 @@ export default async function BriefingPage() {
             {refreshed ? ` The listings were last refreshed on ${refreshed}, and this page changes whenever they do.` : " This page changes whenever the listings do."}
           </p>
           {brief.areas.some((area) => area.photo?.standIn)
-            ? <p>Some area views are stand-in photos from Wikimedia Commons, not the listed plots. {photoCredits}</p>
+            ? <p>Some area views are from Wikimedia Commons, Unsplash and Pexels, not the listed plots. {photoCredits}</p>
             : null}
           {admin ? <p><Link href="/data/briefing">Open the staff briefing</Link></p> : null}
         </footer>

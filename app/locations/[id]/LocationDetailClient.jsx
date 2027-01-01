@@ -462,7 +462,7 @@ export default function LocationDetailClient({ neighborhood, place = null, neigh
 
       {market?.disclaimer ? <p className="focus-disclaimer">{market.disclaimer}</p> : null}
       {showsAreaPhotos && !lead?.own ? (
-        <p className="sq-photo-credit">Area views are stand-in photos from Wikimedia Commons, not photos of a specific plot or estate. {photoCredits}</p>
+        <p className="sq-photo-credit">Area views are from Wikimedia Commons, Unsplash and Pexels, not photos of a specific plot or estate. {photoCredits}</p>
       ) : null}
 
       {editing && (

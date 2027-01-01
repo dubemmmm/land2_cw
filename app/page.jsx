@@ -315,7 +315,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <SiteFooter note={`Stand-in photos from Wikimedia Commons. ${photoCredits}`} />
+      <SiteFooter note={`Area photos from Wikimedia Commons, Unsplash and Pexels. ${photoCredits}`} />
     </main>
   );
 }
