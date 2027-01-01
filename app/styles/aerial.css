@@ -8,7 +8,7 @@
   overflow: hidden;
   container-type: size;
   border-radius: inherit;
-  background: var(--navy-700);
+  background: #11151c;
   color: #ffffff;
   isolation: isolate;
 }
@@ -48,8 +48,8 @@
 
 /* Everything outside the area is dimmed, so the area reads first. */
 .av-veil {
-  fill: var(--navy-700);
-  fill-opacity: 0.62;
+  fill: #11151c;
+  fill-opacity: 0.5;
   transition: fill-opacity 0.2s ease;
 }
 
@@ -79,7 +79,7 @@
   content: "";
   position: absolute;
   inset: 45% 0 0;
-  background: linear-gradient(to top, rgba(12, 21, 50, 0.78), rgba(12, 21, 50, 0));
+  background: linear-gradient(to top, rgba(14, 18, 24, 0.78), rgba(14, 18, 24, 0));
   pointer-events: none;
 }
 
@@ -97,7 +97,7 @@
   max-width: 78cqw;
   padding: 0.5em 0.75em;
   border-radius: 4px;
-  background: rgba(12, 21, 50, 0.82);
+  background: rgba(14, 18, 24, 0.82);
   font-size: clamp(10px, 3.1cqw, 13px);
   line-height: 1.25;
 }
@@ -150,7 +150,7 @@
   overflow: hidden;
   border: 2px solid #ffffff;
   border-radius: 4px;
-  background: var(--navy-700);
+  background: #11151c;
   box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.6);
 }
 
@@ -160,7 +160,7 @@
 
 .av-plot-shade {
   fill: rgba(255, 255, 255, 0.16);
-  stroke: rgba(12, 21, 50, 0.7);
+  stroke: rgba(14, 18, 24, 0.7);
   stroke-width: 4;
   vector-effect: non-scaling-stroke;
 }
@@ -175,7 +175,7 @@
 
 .av-beacon {
   fill: #ffffff;
-  stroke: var(--navy-700);
+  stroke: #11151c;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -194,7 +194,7 @@
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  text-shadow: 0 0 3px rgba(12, 21, 50, 0.95), 0 0 1px rgba(12, 21, 50, 0.95);
+  text-shadow: 0 0 3px rgba(14, 18, 24, 0.95), 0 0 1px rgba(14, 18, 24, 0.95);
 }
 
 .av-inset-top {
@@ -202,7 +202,7 @@
   left: 0;
   padding: 0.45em 0.6em;
   border-bottom-right-radius: 4px;
-  background: rgba(12, 21, 50, 0.82);
+  background: rgba(14, 18, 24, 0.82);
   text-shadow: none;
 }
 

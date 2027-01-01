@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutGrid, List, Map as MapIcon, PanelLeftClose, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, Check, LayoutGrid, List, Map as MapIcon, MapPin, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AreaMap from "./AreaMap";
 import AerialView from "@/components/AerialView";
@@ -10,13 +10,12 @@ import { AERIAL_CREDIT, hasAerial } from "@/lib/aerial";
 import { BUDGETS, USD_BUDGETS, budgetStopFor } from "@/lib/budgets";
 import { againstMedian } from "@/lib/listingMath";
 import { formatUsd } from "@/lib/money";
+import { areaPhoto, photo, photoCredits } from "@/lib/photos";
 import { formatSqm, headlinePrice, quotedPrice } from "@/lib/plot";
 
 const PAGE_SIZE = 24;
 // Archivo in every width from condensed to wide: the page is set in this one family.
 const FONT = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap";
-const WIDE = "(min-width: 961px)";
-const SIDE_KEY = "sqm-listings-side";
 // Areas that belong to a larger one but are priced on their own, because land
 // there costs very differently. They are listed under their parent.
 const PART_OF = {
@@ -43,47 +42,20 @@ function valuesOf(listings, field) {
   return [...counts].sort((a, b) => b[1] - a[1]).map(([value]) => value);
 }
 
-// The listings page: filters in a panel that can be put away, plots as pictures
-// or as a table. On a phone the panel slides over the page instead.
-export default function ListingsTemplate({ listings, areas, fx = null, basePath = "/listings", initialArea = "all", initialBudget = 0, initialPart = "", isAdmin = false }) {
+// The listings page: the areas as photographs, the filters in a bar across the
+// top, and the plots as pictures or as a table.
+export default function ListingsTemplate({ listings, areas, fx = null, basePath = "/listings", initialArea = "all", initialBudget = 0, initialPart = "", initialUse = "", isAdmin = false }) {
   const [area, setArea] = useState(areas.some((item) => item.id === initialArea) ? initialArea : "all");
   const [part, setPart] = useState(initialPart);
   const [query, setQuery] = useState("");
   const [budgetStop, setBudgetStop] = useState(() => budgetStopFor(initialBudget));
-  const [landUse, setLandUse] = useState("");
+  const [landUse, setLandUse] = useState(() => (listings.some((listing) => listing.landUse === initialUse) ? initialUse : ""));
   const [offer, setOffer] = useState("");
   const [titleDoc, setTitleDoc] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [view, setView] = useState("grid");
   const [shown, setShown] = useState(PAGE_SIZE);
   const [mapOpen, setMapOpen] = useState(false);
-  // null until the browser says how wide it is: the stylesheet then shows the
-  // panel on a wide screen and keeps it away on a narrow one.
-  const [side, setSide] = useState(null);
-
-  useEffect(() => {
-    const wide = window.matchMedia(WIDE);
-    const settle = () => setSide(wide.matches ? window.localStorage.getItem(SIDE_KEY) !== "closed" : false);
-    settle();
-    wide.addEventListener("change", settle);
-    return () => wide.removeEventListener("change", settle);
-  }, []);
-
-  // On a phone the open panel covers the page, so Escape puts it away.
-  useEffect(() => {
-    if (!side) return undefined;
-    const onKey = (event) => {
-      if (event.key === "Escape" && !window.matchMedia(WIDE).matches) setSide(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [side]);
-
-  function showSide(open) {
-    setSide(open);
-    if (window.matchMedia(WIDE).matches) window.localStorage.setItem(SIDE_KEY, open ? "open" : "closed");
-  }
-
   const mine = useMemo(() => listings.filter((listing) => isAdmin || listing.workflowStatus === "Published"), [isAdmin, listings]);
   // Counts come from the plots this viewer can see, so they always agree with the list.
   const places = useMemo(() => {
@@ -147,6 +119,19 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
       });
   }, [budget, current, currentPart, landUse, mine, offer, query, sortBy, titleDoc]);
 
+  // What the header says about the plots on show.
+  const figures = useMemo(() => {
+    const rates = visible.map((listing) => (listing.askingPrice ? listing.pricePerSqm : 0)).filter((value) => value > 0).sort((a, b) => a - b);
+    const sizes = visible.map((listing) => listing.sizeSqm).filter((value) => value > 0).sort((a, b) => a - b);
+    const middle = rates.length ? (rates.length % 2 ? rates[(rates.length - 1) / 2] : (rates[rates.length / 2 - 1] + rates[rates.length / 2]) / 2) : 0;
+    return {
+      middle: rates.length >= 3 ? middle : 0,
+      smallest: sizes[0] || 0,
+      largest: sizes[sizes.length - 1] || 0,
+      areas: new Set(visible.map((listing) => listing.neighborhoodId)).size
+    };
+  }, [visible]);
+
   useEffect(() => {
     setShown(PAGE_SIZE);
   }, [area, budgetStop, landUse, offer, part, query, sortBy, titleDoc, view]);
@@ -189,107 +174,92 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
     chosen.forEach((item) => item.clear());
   }
 
-  const state = side === null ? "" : side ? "is-side-open" : "is-side-closed";
   const plots = `${visible.length.toLocaleString("en-US")} ${visible.length === 1 ? "plot" : "plots"}`;
 
   return (
-    <div className={`ls ${state}`}>
+    <div className="ls">
       <link rel="stylesheet" href={FONT} precedence="default" />
-      <button type="button" className="ls-scrim" aria-label="Close filters" tabIndex={-1} onClick={() => showSide(false)} />
-
-      <aside className="ls-side" id="ls-side" aria-label="Filters">
-        <div className="ls-side-inner">
-          <header className="ls-side-head">
-            <h2>Filters</h2>
-            <button type="button" className="ls-icon-btn" aria-label="Hide filters" title="Hide filters" onClick={() => showSide(false)}>
-              <PanelLeftClose size={18} aria-hidden="true" />
-            </button>
-          </header>
-
-          <div className="ls-side-scroll">
-            <section className="ls-group">
-              <h3>Area</h3>
-              <div className="ls-areas">
-                <button type="button" className={`ls-area ${!current ? "is-on" : ""}`} aria-pressed={!current} onClick={() => choose("all")}>
-                  <b>All of Lagos</b>
-                  <span>{mine.length}</span>
-                </button>
-                {places.map((place) => (
-                  <button type="button" className={`ls-area ${place.partOf ? "is-part" : ""} ${area === place.id ? "is-on" : ""}`} aria-pressed={area === place.id} aria-label={place.partOf ? `${place.name}, part of ${place.partOf}, ${place.count} plots` : undefined} onClick={() => choose(place.id)} key={place.id}>
-                    <b>{place.name}</b>
-                    <span>{place.count}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {parts.length ? (
-              <section className="ls-group">
-                <h3>Part of {current.name}</h3>
-                <div className="ls-choices" role="group" aria-label={`Part of ${current.name}`}>
-                  <button type="button" className={!currentPart ? "is-on" : ""} aria-pressed={!currentPart} onClick={() => choosePart("")}>All of {current.name}</button>
-                  {parts.map((item) => (
-                    <button type="button" className={item.id === part ? "is-on" : ""} aria-pressed={item.id === part} onClick={() => choosePart(item.id === part ? "" : item.id)} key={item.id}>
-                      {item.name} <small>{item.count}</small>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            <section className="ls-group">
-              <h3><label htmlFor="ls-budget">Budget</label></h3>
-              <p className="ls-budget">{budget ? <>Up to <b>{budgetText}</b></> : <b>Any budget</b>}</p>
-              <input
-                id="ls-budget"
-                className="ls-range"
-                type="range"
-                min="0"
-                max={BUDGETS.length - 1}
-                step="1"
-                value={budgetStop}
-                onChange={(event) => setBudgetStop(Number(event.target.value))}
-                aria-valuetext={budget ? `Up to ${budgetText}` : "Any budget"}
-                style={{ "--fill": `${(budgetStop / (BUDGETS.length - 1)) * 100}%` }}
-              />
-              <div className="ls-range-ends"><span>{inDollars ? formatUsd(USD_BUDGETS[0]) : money(BUDGETS[0])}</span><span>Any</span></div>
-            </section>
-
-            <Choices title="Land use" any="Any use" options={landUses} value={landUse} onChange={setLandUse} />
-            <Choices title="Offer" any="Any offer" options={offers} value={offer} onChange={setOffer} />
-            <Choices title="Title document" any="Any title" options={documents} value={titleDoc} onChange={setTitleDoc} />
-          </div>
-
-          <footer className="ls-side-foot">
-            <button type="button" className="ls-text-btn" disabled={!chosen.length} onClick={clearAll}>Clear all</button>
-            <button type="button" className="ls-done" onClick={() => showSide(false)}>Show {plots}</button>
-          </footer>
-        </div>
-      </aside>
-
       <div className="ls-main">
-        <header className="ls-head">
-          <h1>Land for sale in {currentPart ? currentPart.name : current ? current.name : "Lagos"}</h1>
-          <p>
-            <b>{plots}</b>
-            {chosen.length ? " match." : "."}
-            {current?.median ? <> Most sellers in {current.name} ask around <b>{money(current.median)} per m²</b>.</> : null}
-            {current?.partOf ? <> It is part of {current.partOf}, priced on its own.</> : null}
-            {current ? <> <Link href={`/locations/${current.id}`}>About {current.name}</Link></> : null}
-          </p>
+        <header className="ls-top">
+          <div className="ls-top-text">
+            <h1>Land for sale in {currentPart ? currentPart.name : current ? current.name : "Lagos"}</h1>
+            <p>
+              {current?.median ? <>Most sellers in {current.name} ask around <b>{money(current.median)} per m²</b>.</> : <>Every plot with its size, use and asking price, and how that price sits against its area.</>}
+              {current?.partOf ? <> It is part of {current.partOf}, priced on its own.</> : null}
+              {current ? <> <Link href={`/locations/${current.id}`}>About {current.name}</Link></> : null}
+            </p>
+          </div>
+          <dl className="ls-figs">
+            <div><dd>{visible.length.toLocaleString("en-US")}</dd><dt>{visible.length === 1 ? "Plot" : "Plots"}{chosen.length ? " matching" : " listed"}</dt></div>
+            {figures.middle ? <div><dd>{money(figures.middle)}</dd><dt>Middle asking price per m²</dt></div> : null}
+            {figures.largest ? <div><dd>{figures.smallest === figures.largest ? formatSqm(figures.largest) : `${formatSqm(figures.smallest)} to ${formatSqm(figures.largest)}`}<i> m²</i></dd><dt>Plot sizes</dt></div> : null}
+            {!current && figures.areas > 1 ? <div><dd>{figures.areas}</dd><dt>Neighbourhoods</dt></div> : null}
+          </dl>
         </header>
 
-        <div className="ls-tools">
-          <button type="button" className="ls-tool ls-filters-btn" aria-expanded={Boolean(side)} aria-controls="ls-side" onClick={() => showSide(true)}>
-            <SlidersHorizontal size={16} aria-hidden="true" />
-            <span>Filters</span>
-            {chosen.length ? <em>{chosen.length}</em> : null}
+        <div className="ls-rail" role="group" aria-label="Choose an area">
+          <button type="button" className={`ls-rail-tile ${!current ? "is-on" : ""}`} aria-pressed={!current} onClick={() => choose("all")}>
+            <span className="ls-rail-pic">
+              <img src={photo("skyline", 500).src} alt="" loading="lazy" />
+              {!current ? <i aria-hidden="true"><Check size={14} /></i> : null}
+            </span>
+            <b>All of Lagos</b>
+            <small>{mine.length} {mine.length === 1 ? "plot" : "plots"}</small>
           </button>
-          <label className="ls-search">
-            <Search size={16} aria-hidden="true" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isAdmin ? "Search by estate, street or reference" : "Search by estate or street"} aria-label="Search the plots" />
-            {query ? <button type="button" aria-label="Clear the search" onClick={() => setQuery("")}><X size={15} aria-hidden="true" /></button> : null}
+          {places.map((place) => {
+            const picture = areaPhoto(place.id, 500);
+            return (
+              <button type="button" className={`ls-rail-tile ${area === place.id ? "is-on" : ""}`} aria-pressed={area === place.id} aria-label={`${place.name}${place.partOf ? `, part of ${place.partOf}` : ""}, ${place.count} ${place.count === 1 ? "plot" : "plots"}`} onClick={() => choose(place.id)} key={place.id}>
+                <span className="ls-rail-pic">
+                  {picture ? <img src={picture.src} alt="" loading="lazy" /> : null}
+                  {area === place.id ? <i aria-hidden="true"><Check size={14} /></i> : null}
+                </span>
+                <b>{place.name}</b>
+                <small>{place.count} {place.count === 1 ? "plot" : "plots"}{place.median ? `, ${money(place.median)} per m²` : ""}</small>
+              </button>
+            );
+          })}
+        </div>
+
+        <form className="ls-bar" aria-label="Filters" onSubmit={(event) => event.preventDefault()}>
+          <label className="ls-field is-search">
+            <span>Search</span>
+            <span className="ls-search">
+              <Search size={16} aria-hidden="true" />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isAdmin ? "Estate, street or reference" : "Estate or street"} aria-label="Search the plots" />
+              {query ? <button type="button" aria-label="Clear the search" onClick={() => setQuery("")}><X size={15} aria-hidden="true" /></button> : null}
+            </span>
           </label>
+          <label className="ls-field">
+            <span>Budget</span>
+            <select value={budgetStop} onChange={(event) => setBudgetStop(Number(event.target.value))}>
+              {BUDGETS.map((amount, stop) => (
+                <option value={stop} key={stop}>{amount ? `Up to ${inDollars ? formatUsd(USD_BUDGETS[stop]) : money(amount)}` : "Any budget"}</option>
+              ))}
+            </select>
+          </label>
+          <Pick title="Land use" any="Any use" options={landUses} value={landUse} onChange={setLandUse} />
+          <Pick title="Title document" any="Any title" options={documents} value={titleDoc} onChange={setTitleDoc} />
+          <Pick title="Offer" any="Any offer" options={offers} value={offer} onChange={setOffer} />
+          <button type="button" className="ls-clear" disabled={!chosen.length} onClick={clearAll}>Clear filters</button>
+        </form>
+
+        {parts.length ? (
+          <div className="ls-parts">
+            <span>Part of {current.name}</span>
+            <div className="ls-choices" role="group" aria-label={`Part of ${current.name}`}>
+              <button type="button" className={!currentPart ? "is-on" : ""} aria-pressed={!currentPart} onClick={() => choosePart("")}>All of {current.name}</button>
+              {parts.map((item) => (
+                <button type="button" className={item.id === part ? "is-on" : ""} aria-pressed={item.id === part} onClick={() => choosePart(item.id === part ? "" : item.id)} key={item.id}>
+                  {item.name} <small>{item.count}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="ls-tools">
+          <p className="ls-count"><b>{plots}</b>{chosen.length ? " match" : ""}</p>
           <label className="ls-tool ls-sort">
             <span>Sort</span>
             <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sort the plots">
@@ -330,7 +300,7 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
             <button type="button" className="ls-done" onClick={clearAll}>Clear all filters</button>
           </div>
         ) : view === "grid" ? (
-          <ul className="ls-grid">
+          <ul className={`ls-grid ${!chosen.length && sortBy === "newest" && visible.length > 3 ? "has-lead" : ""}`} data-mo-group="">
             {visible.slice(0, shown).map((listing) => (
               <li key={listing.id}><Card listing={listing} place={placeById.get(listing.neighborhoodId)} base={basePath} /></li>
             ))}
@@ -358,11 +328,23 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
           </div>
         ) : null}
 
+        <aside className="ls-cta" data-mo="rise">
+          <div>
+            <h2>Not sure how far your budget goes?</h2>
+            <p>See how much land it buys in each neighbourhood, then come back to the plots that fit.</p>
+          </div>
+          <div className="ls-cta-links">
+            <Link className="cw-btn cw-btn-accent" href="/#budget">Try the budget tool <ArrowRight size={16} /></Link>
+            <Link className="cw-btn cw-btn-outline" href="/#prices">Compare prices</Link>
+          </div>
+        </aside>
+
         <p className="ls-foot">
           Prices are what sellers are asking, not what plots sold for. "Typical" is the middle asking price per m² in that area. A plot with no photo of its own is shown as its area from above: the line is the area's boundary, not the plot, and the small picture shows the plot's size to scale, not where it is. Ask us for more about any plot. {AERIAL_CREDIT}.
           {inDollars
             ? <> Naira prices are shown in dollars at {rateText(rate)}{fx?.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</>
             : fx && mine.some((listing) => listing.converted) ? <> Dollar prices are shown in naira at {rateText(fx.rate)}{fx.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</> : null}
+          {" "}Area photos are stand-ins from Wikimedia Commons. {photoCredits}.
           {isAdmin ? <> <Link href="/data/listings">Listings sync</Link>.</> : null}
         </p>
       </div>
@@ -370,19 +352,17 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
   );
 }
 
-// One filter as a row of buttons; pressing the chosen one again lets it go.
-function Choices({ title, any, options, value, onChange }) {
+// One filter as a labelled list to choose from.
+function Pick({ title, any, options, value, onChange }) {
   if (options.length < 2) return null;
   return (
-    <section className="ls-group">
-      <h3>{title}</h3>
-      <div className="ls-choices" role="group" aria-label={title}>
-        <button type="button" className={!value ? "is-on" : ""} aria-pressed={!value} onClick={() => onChange("")}>{any}</button>
-        {options.map((option) => (
-          <button type="button" className={value === option ? "is-on" : ""} aria-pressed={value === option} onClick={() => onChange(value === option ? "" : option)} key={option}>{option}</button>
-        ))}
-      </div>
-    </section>
+    <label className="ls-field">
+      <span>{title}</span>
+      <select value={value} onChange={(event) => onChange(event.target.value)}>
+        <option value="">{any}</option>
+        {options.map((option) => <option value={option} key={option}>{option}</option>)}
+      </select>
+    </label>
   );
 }
 
@@ -440,21 +420,30 @@ function Verdict({ diff, text }) {
 // Also the card under "Similar plots" on a plot's own page.
 export function Card({ listing, place, base = "/listings" }) {
   const { price, rate, quoted, size, where, offMarket, notes, diff, verdict } = useDescribed(listing, place);
-  const facts = [size, listing.landUse, listing.titleDocument, ...notes].filter(Boolean).join(", ");
+  // The title document sits on the picture, except on a plot's own image, which is shown with nothing over it.
+  const onPicture = !listing.photo ? listing.titleDocument : "";
+  const line = [where, listing.photo ? listing.titleDocument : "", ...notes].filter(Boolean).join(", ");
   return (
     <Link className={`ls-card ${offMarket ? "is-off" : ""}`} href={`${base}/${listing.id}`} prefetch={false}>
       <span className="ls-card-top">
         <Picture listing={listing} size={size} aerial />
+        {onPicture ? <em className="ls-chip">{onPicture}</em> : null}
         {offMarket ? <em className="ls-off">{offMarket}</em> : null}
       </span>
-      <span className="ls-price">
-        <b>{price}</b>
-        {rate ? <small>{rate} per m²{quoted ? `, quoted ${quoted}` : ""}</small> : null}
+      <span className="ls-card-body">
+        <span className="ls-meta ls-where"><MapPin size={13} aria-hidden="true" />{line}</span>
+        <span className="ls-title">{listing.title}</span>
+        <span className="ls-price">
+          <b>{price}</b>
+          {quoted ? <small>quoted {quoted}</small> : null}
+        </span>
+        <span className="ls-facts">
+          <span><b>{size || "Not stated"}</b><i>Size</i></span>
+          <span><b>{rate || "On request"}</b><i>Per m²</i></span>
+          <span><b>{listing.landUse || "Not stated"}</b><i>Land use</i></span>
+        </span>
+        <Verdict diff={diff} text={verdict} />
       </span>
-      <span className="ls-title">{listing.title}</span>
-      <span className="ls-meta">{where}</span>
-      {facts ? <span className="ls-meta">{facts}</span> : null}
-      <Verdict diff={diff} text={verdict} />
     </Link>
   );
 }

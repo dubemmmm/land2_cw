@@ -30,7 +30,7 @@ export default function PlotDetail({ listing, photos, cards = [], areaViews = nu
     <article className="lp">
       <link rel="stylesheet" href={FONT} precedence="default" />
 
-      <header className="lp-head">
+      <header className="lp-head" data-mo="rise">
         <nav aria-label="Breadcrumb">
           <Link href={base}>All plots</Link>
           <span aria-hidden="true">/</span>
@@ -109,7 +109,7 @@ export default function PlotDetail({ listing, photos, cards = [], areaViews = nu
           </p>
         </header>
         {similar.length ? (
-          <ul className="ls-grid">
+          <ul className="ls-grid" data-mo-group="">
             {similar.map((item) => (
               <li key={item.id}><Card listing={item} place={place} base={base} /></li>
             ))}

@@ -16,9 +16,14 @@ import "./styles/responsive.css";
 import "./styles/atlas.css";
 import "./styles/land.css";
 import "./styles/aerial.css";
+import "./styles/home.css";
+import "./styles/find.css";
+import "./styles/motion.css";
 import { cookies } from "next/headers";
 import { CurrencyProvider } from "@/components/Currency";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import MotionRoot from "@/components/Motion";
+import { motionBoot } from "@/lib/motionBoot";
 import { getUsdNgnRate } from "@/lib/fx";
 import { CURRENCY_COOKIE } from "@/lib/money";
 
@@ -38,8 +43,9 @@ export default async function RootLayout({ children }) {
   const chosen = (await cookies()).get(CURRENCY_COOKIE)?.value;
   const fx = await getUsdNgnRate().catch(() => null);
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: motionBoot }} />
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -54,6 +60,7 @@ export default async function RootLayout({ children }) {
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
       </head>
       <body>
+        <MotionRoot />
         <CurrencyProvider initial={chosen} rate={fx?.rate || 0} asOf={fx?.asOf || null}>
           {children}
         </CurrencyProvider>

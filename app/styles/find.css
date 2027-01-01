@@ -1,0 +1,636 @@
+/* Find land (app/listings): the light header, the area rail, the filter bar
+   across the top, the plot cards and the closing band. Loaded after land.css,
+   which holds the rest. The page is white; colour comes from the photographs. */
+
+.ls {
+  display: block;
+  background: #ffffff;
+}
+
+.ls-main {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding-top: 48px;
+}
+
+/* ---------- Header: the title, with what is on show beside it ---------- */
+.ls-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 28px 56px;
+  align-items: end;
+}
+
+.ls-top h1 {
+  max-width: 11em;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--ls-font);
+  font-size: clamp(42px, 5.4vw, 80px);
+  font-stretch: 68%;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+}
+
+.ls-top p {
+  max-width: 52ch;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+
+.ls-top p b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ls-top p a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ls-figs {
+  display: flex;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.ls-figs > div {
+  flex: 1 0 auto;
+  padding: 16px 22px 4px 0;
+}
+
+.ls-figs > div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+
+.ls-figs dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 26px;
+  font-stretch: 68%;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+
+.ls-figs dd i {
+  font-size: 0.6em;
+  font-style: normal;
+  font-stretch: 85%;
+  font-weight: 600;
+}
+
+.ls-figs dt {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+/* ---------- The areas as photographs, in a row that scrolls sideways ---------- */
+.ls-rail {
+  display: flex;
+  gap: 14px;
+  margin: 36px -40px 0;
+  padding: 6px 40px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 40px;
+  scrollbar-width: none;
+}
+
+.ls-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.ls-rail-tile {
+  display: flex;
+  flex: 0 0 176px;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.ls-rail-pic {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+
+.ls-rail-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ls-rail-tile:hover img {
+  scale: 1.06;
+}
+
+.ls-rail-pic i {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.ls-rail-tile b {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ls-rail-tile small {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.ls-rail-tile.is-on .ls-rail-pic {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.ls-rail-tile.is-on b {
+  color: var(--accent);
+}
+
+.ls .ls-rail-tile:focus-visible {
+  outline: 0;
+}
+
+.ls-rail-tile:focus-visible .ls-rail-pic {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+
+/* ---------- The filters, in one bar ---------- */
+.ls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+  align-items: flex-end;
+  margin-top: 28px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px -22px rgba(20, 24, 46, 0.35);
+}
+
+.ls-field {
+  display: flex;
+  flex: 1 1 150px;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ls-field.is-search {
+  flex: 1.5 1 220px;
+}
+
+.ls-field > span:first-child {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ls-field select,
+.ls-bar .ls-search {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.ls-field select {
+  padding: 0 34px 0 13px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23666a76' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 11px center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.ls-field select:hover,
+.ls-bar .ls-search:hover {
+  border-color: var(--ink);
+}
+
+.ls-bar .ls-search {
+  flex: none;
+  max-width: none;
+}
+
+.ls-clear {
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ls-clear:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ls-clear:disabled {
+  color: var(--faint);
+  cursor: default;
+  text-decoration: none;
+}
+
+.ls-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.ls-parts > span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- Count, sort and view, in reach while the plots scroll ---------- */
+.ls-tools {
+  margin: 18px 0 0;
+  padding: 10px 0;
+  border-bottom: 0;
+  background: #ffffff;
+  box-shadow: 0 0 0 100vmax #ffffff;
+  clip-path: inset(0 -100vmax);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.ls-count {
+  margin: 0 auto 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.ls-count b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Plot cards ---------- */
+.ls-grid {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 24px;
+}
+
+.ls-grid li {
+  display: flex;
+}
+
+.ls-card {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  transition: border-color 200ms ease, box-shadow 200ms ease, translate 200ms ease;
+}
+
+.ls-card:hover {
+  border-color: rgba(17, 29, 66, 0.28);
+  box-shadow: 0 14px 34px rgba(17, 29, 66, 0.1);
+  translate: 0 -3px;
+}
+
+.ls-card-top {
+  margin-bottom: 0;
+}
+
+.ls-card .ls-pic,
+.ls-card .ls-plate {
+  border-radius: 0;
+}
+
+.ls-chip {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  max-width: 60%;
+  padding: 4px 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--navy);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 18px 18px;
+}
+
+.ls-where {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-top: 0;
+  font-size: 13.5px;
+}
+
+.ls-where svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.ls-card .ls-title {
+  margin-top: 6px;
+  font-size: 16.5px;
+}
+
+.ls-card .ls-price {
+  margin-top: 12px;
+}
+
+.ls-facts {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.ls-facts > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 14px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.ls-facts > span + span {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.ls-facts > span:last-child {
+  padding-right: 0;
+}
+
+.ls-facts b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-facts i {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-style: normal;
+}
+
+.ls-card .ls-verdict {
+  margin-top: 12px;
+}
+
+/* The newest plot leads the page: picture beside its details, two columns wide. */
+@media (min-width: 1100px) {
+  .ls-grid.has-lead > li:first-child {
+    grid-column: span 2;
+  }
+
+  .ls-grid.has-lead > li:first-child .ls-card {
+    flex-direction: row;
+  }
+
+  .ls-grid.has-lead > li:first-child .ls-card-top {
+    flex: 0 0 50%;
+  }
+
+  .ls-grid.has-lead > li:first-child .ls-pic,
+  .ls-grid.has-lead > li:first-child .ls-plate {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 300px;
+  }
+
+  .ls-grid.has-lead > li:first-child .ls-card-body {
+    justify-content: center;
+    padding: 28px;
+  }
+
+  .ls-grid.has-lead > li:first-child .ls-title {
+    font-size: 24px;
+    line-height: 1.2;
+    -webkit-line-clamp: 3;
+  }
+
+  .ls-grid.has-lead > li:first-child .ls-price b {
+    font-size: 44px;
+  }
+
+  .ls-grid.has-lead > li:first-child .ls-facts {
+    margin-top: 22px;
+  }
+}
+
+/* ---------- Closing band ---------- */
+.ls-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 64px;
+  padding: 36px 40px;
+  border-radius: 18px;
+  background: var(--accent-50);
+  color: var(--ink);
+}
+
+.ls-cta h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(28px, 3vw, 40px);
+  font-stretch: 68%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ls-cta p {
+  max-width: 52ch;
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.ls-cta-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 1240px) {
+  .ls-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ls-figs {
+    flex-wrap: wrap;
+  }
+}
+
+/* Tablets: search takes the first line, the choices share the second. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .ls-field.is-search {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 960px) {
+  .ls-main {
+    padding-top: 32px;
+  }
+
+  .ls-rail {
+    margin: 28px -24px 0;
+    padding: 6px 24px 8px;
+    scroll-padding: 0 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .ls-main {
+    padding-top: 24px;
+  }
+
+  .ls-top p {
+    font-size: 15px;
+  }
+
+  .ls-figs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ls-figs > div,
+  .ls-figs > div + div {
+    padding: 14px 8px 12px 0;
+    border-left: 0;
+  }
+
+  .ls-figs > div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+
+  .ls-figs dd {
+    font-size: 22px;
+  }
+
+  .ls-rail {
+    gap: 12px;
+    margin: 22px -16px 0;
+    padding: 6px 16px 8px;
+    scroll-padding: 0 16px;
+  }
+
+  .ls-rail-tile {
+    flex-basis: 140px;
+  }
+
+  .ls-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 14px;
+  }
+
+  .ls-field.is-search {
+    grid-column: 1 / -1;
+  }
+
+  .ls-clear {
+    justify-self: start;
+    height: 36px;
+    padding: 0;
+  }
+
+  .ls-tools {
+    margin: 12px 0 0;
+    padding: 8px 0;
+  }
+
+  .ls-grid,
+  .lp-similar .ls-grid,
+  .bt .ls-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .ls-cta {
+    margin-top: 44px;
+    padding: 28px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-card,
+  .ls-rail-pic img {
+    transition: none;
+  }
+
+  .ls-card:hover {
+    translate: none;
+  }
+
+  .ls-rail-tile:hover img {
+    scale: none;
+  }
+}

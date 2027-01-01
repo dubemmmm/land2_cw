@@ -13,11 +13,11 @@ const defaultLinks = [
   { href: "/map", label: "Map" }
 ];
 
-export default function SiteNav({ links = defaultLinks, cta = { href: "/dashboard", label: "Open portal" } }) {
+export default function SiteNav({ links = defaultLinks, cta = { href: "/dashboard", label: "Open portal" }, overlay = false }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className={`sq-nav ${open ? "open" : ""}`}>
+    <header className={`sq-nav ${overlay ? "is-overlay" : ""} ${open ? "open" : ""}`}>
       <nav className="sq-nav-bar" aria-label="Primary">
         <Link className="sq-brand" href="/" aria-label="Squaremeter by CW home">
           <span className="cw-mark">CW</span>

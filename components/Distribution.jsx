@@ -6,7 +6,7 @@ export default function Distribution({ title, total, unit = "estates", entries }
     : entries;
   const sum = shown.reduce((acc, entry) => acc + entry.count, 0) || 1;
   return (
-    <article className="land-dist">
+    <article className="land-dist" data-mo="rise">
       <header>
         <h3>{title}</h3>
         <span className="sq-fig">{total} {unit}</span>

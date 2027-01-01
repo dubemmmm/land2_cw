@@ -39,6 +39,7 @@ export default async function ListingsPage({ searchParams }) {
         fx={stats.fx}
         initialArea={typeof params.location === "string" ? params.location : "all"}
         initialBudget={typeof params.budget === "string" ? Number(params.budget) || 0 : 0}
+        initialUse={typeof params.use === "string" ? params.use : ""}
         initialPart={typeof params.part === "string" ? params.part : ""}
         isAdmin={Boolean(admin)}
       />
