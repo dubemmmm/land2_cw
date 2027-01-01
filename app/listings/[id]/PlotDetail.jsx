@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AreaSentence, FxNote } from "./PriceSentences";
+import AerialView from "@/components/AerialView";
 import { useCurrency } from "@/components/Currency";
+import { AERIAL_CREDIT, hasAerial, hasAerialPart } from "@/lib/aerial";
 import { againstMedian } from "@/lib/listingMath";
 import { formatSqm, headlinePrice } from "@/lib/plot";
 import { Card, Picture } from "../ListingsTemplate";
@@ -13,7 +15,7 @@ const FONT = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125
 
 // One plot. It leads with what a plot's own sign says: how big, how much and
 // who to call. The facts and the seller's words follow, then similar plots.
-export default function PlotDetail({ listing, photos, areaViews = null, agent = null, facts, area, areaCount, similar, similarBySize, base = "/listings", children }) {
+export default function PlotDetail({ listing, photos, cards = [], areaViews = null, agent = null, facts, area, areaCount, similar, similarBySize, base = "/listings", children }) {
   const { money } = useCurrency();
   const price = headlinePrice(listing, money);
   const offMarket = listing.listingStatus !== "Available" ? listing.listingStatus : "";
@@ -22,6 +24,7 @@ export default function PlotDetail({ listing, photos, areaViews = null, agent = 
   const digits = String(listing.agentPhone || "").replace(/\D/g, "");
   const areaLink = `${base}?location=${listing.neighborhoodId}`;
   const place = { name: listing.neighborhoodName, median: area?.median || null };
+  const askUs = digits ? `https://wa.me/${digits}?text=${encodeURIComponent(`Hello, I am asking about "${listing.title}". Could you send photos and the exact location?`)}` : "";
 
   return (
     <article className="lp">
@@ -41,7 +44,7 @@ export default function PlotDetail({ listing, photos, areaViews = null, agent = 
       </header>
 
       <div className="lp-top">
-        <Gallery photos={photos} areaViews={areaViews} title={listing.title} size={size} />
+        <Gallery photos={photos} cards={cards} areaViews={areaViews} listing={listing} size={size} askUs={askUs} />
 
         <aside className="lp-sign" aria-label="Price and contact">
           <p className="lp-price">
@@ -117,13 +120,20 @@ export default function PlotDetail({ listing, photos, areaViews = null, agent = 
   );
 }
 
-// The plot's pictures, one at a time and never cropped. A plot with none is
-// shown a view of its part of the area, with a line saying that is what it is.
-// Where there is not even that, the size is lettered on a plate.
-function Gallery({ photos, areaViews, title, size }) {
+// The plot's pictures, one at a time and never cropped, with its listing card
+// (the Airtable thumbnail) after them. A plot with no photo is shown its area
+// from above, with the boundary marked and its size drawn to scale, then its
+// listing card and any views CW has of that part of the area, each with a line
+// saying what it is. Where there is not even that, the size is lettered on a plate.
+function Gallery({ photos, cards, areaViews, listing, size, askUs }) {
   const [at, setAt] = useState(0);
-  const shownSet = photos.length ? photos : areaViews?.photos || [];
-  if (!shownSet.length) {
+  const own = photos.length > 0;
+  const aerial = !own && hasAerial(listing.neighborhoodId);
+  const listingCards = cards.map((src) => ({ src, card: true }));
+  const items = own
+    ? [...photos.map((src) => ({ src, own: true })), ...listingCards]
+    : [...(aerial ? [{ aerial: true }] : []), ...listingCards, ...(areaViews?.photos || []).map((src) => ({ src }))];
+  if (!items.length) {
     return (
       <div className="lp-gallery is-plate">
         <Picture listing={{ photo: null }} size={size} />
@@ -131,20 +141,40 @@ function Gallery({ photos, areaViews, title, size }) {
       </div>
     );
   }
-  const own = photos.length > 0;
-  const shown = shownSet[Math.min(at, shownSet.length - 1)];
+  const shown = items[Math.min(at, items.length - 1)];
+  const from = { areaId: listing.neighborhoodId, areaName: listing.neighborhoodName, estate: listing.estate };
+  const ask = askUs ? <a href={askUs} target="_blank" rel="noreferrer">Reach out to us</a> : "Reach out to us";
   return (
     <div className="lp-gallery">
-      <a className={`lp-shot ${own ? "" : "is-view"}`} href={shown} target="_blank" rel="noreferrer" style={{ "--pic": `url(${JSON.stringify(shown)})` }} aria-label="Open this picture at full size">
-        <img src={shown} alt={own ? `${title}, picture ${at + 1} of ${shownSet.length}` : `A view of ${areaViews.name}`} />
-      </a>
-      {own ? null : <p>A view of {areaViews.name}, not of this plot. The seller has not added a photo or plan.</p>}
-      {shownSet.length > 1 ? (
-        <ul className="lp-thumbs" aria-label={own ? "Pictures of this plot" : `Views of ${areaViews.name}`}>
-          {shownSet.map((src, index) => (
-            <li key={src}>
-              <button type="button" className={index === at ? "is-on" : ""} aria-pressed={index === at} aria-label={`Show picture ${index + 1}`} onClick={() => setAt(index)}>
-                <img src={src} alt="" loading="lazy" />
+      {shown.aerial ? (
+        <div className="lp-shot is-aerial">
+          <AerialView {...from} sizeSqm={listing.sizeSqm} variant="page" />
+        </div>
+      ) : (
+        <a className={`lp-shot ${shown.own || shown.card ? "" : "is-view"}`} href={shown.src} target="_blank" rel="noreferrer" style={{ "--pic": `url(${JSON.stringify(shown.src)})` }} aria-label="Open this picture at full size">
+          <img src={shown.src} alt={shown.own ? `${listing.title}, picture ${at + 1} of ${items.length}` : shown.card ? `The listing card for ${listing.title}` : `A view of ${areaViews.name}`} />
+        </a>
+      )}
+      {shown.aerial ? (
+        <p>
+          This is {listing.neighborhoodName} from above, not a photo of the plot.
+          {hasAerialPart(listing.neighborhoodId, listing.estate)
+            ? ` The plot is somewhere in ${listing.estate}, the part marked with the solid white line.`
+            : " The plot is somewhere inside the white line."}
+          {listing.sizeSqm ? " The small picture shows its size to scale on a street in the area, not where it is." : ""}
+          {" "}{ask} for more information. <small>{AERIAL_CREDIT}.</small>
+        </p>
+      ) : shown.own ? null : shown.card ? (
+        <p>The listing card for this plot, not a photo of it.{own ? "" : <> {ask} for more information.</>}</p>
+      ) : (
+        <p>A view of {areaViews.name}, not of this plot. {ask} for more information.</p>
+      )}
+      {items.length > 1 ? (
+        <ul className="lp-thumbs" aria-label={own ? "Pictures of this plot" : `Views of ${listing.neighborhoodName}`}>
+          {items.map((item, index) => (
+            <li key={item.src || "aerial"}>
+              <button type="button" className={index === at ? "is-on" : ""} aria-pressed={index === at} aria-label={item.aerial ? `Show ${listing.neighborhoodName} from above` : `Show picture ${index + 1}`} onClick={() => setAt(index)}>
+                {item.aerial ? <AerialView {...from} variant="thumb" /> : <img src={item.src} alt="" loading="lazy" />}
               </button>
             </li>
           ))}

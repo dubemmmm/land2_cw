@@ -118,6 +118,8 @@ Listings are owned by the CW Airtable base: the "Land" view of the Lagos Propert
 
 Only the columns named in `FIELDS` (`lib/airtableListings.js`) are requested. Address, Contact, Pinpoint and the other internal columns are never fetched, so a new Airtable column stays private until it is added there. Phone numbers and email addresses typed into an overview are removed.
 
+A plot with no photos of its own (Image 1 to 7) is shown as its area from above: satellite imagery with the area's boundary marked and the plot's size drawn to scale on a street in the area (`lib/aerial.js`, `components/AerialView.jsx`). The site does not know where a plot is, so nothing places it. Boundaries are in `lib/areaShapes.js`. The Airtable thumbnail card is kept as the last of a plot's pictures and is never its cover. The imagery is loaded by the visitor's browser from Esri's World Imagery service and credited where it appears.
+
 `data/listings.json` is only a starting point for a brand-new database, so the site is not empty before its first sync.
 
 Prices listed in US dollars are shown in naira at the day's rate from open.er-api.com. `USD_NGN_FALLBACK` is used only if that service has never answered.
