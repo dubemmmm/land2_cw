@@ -22,6 +22,7 @@ import "./styles/motion.css";
 import { cookies } from "next/headers";
 import { CurrencyProvider } from "@/components/Currency";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import LeadTags from "@/components/LeadTags";
 import MotionRoot from "@/components/Motion";
 import { motionBoot } from "@/lib/motionBoot";
 import { getUsdNgnRate } from "@/lib/fx";
@@ -61,6 +62,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body>
         <MotionRoot />
+        <LeadTags />
         <CurrencyProvider initial={chosen} rate={fx?.rate || 0} asOf={fx?.asOf || null}>
           {children}
         </CurrencyProvider>

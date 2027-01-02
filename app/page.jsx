@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import SqmCartogram from "@/components/SqmCartogram";
-import BudgetScale from "@/components/BudgetScale";
+import BudgetLead from "@/components/BudgetLead";
 import PlotCard from "@/components/PlotCard";
 import { Money, Relabel } from "@/components/Currency";
 import Distribution from "@/components/Distribution";
@@ -163,7 +163,7 @@ export default async function LandingPage() {
               Drag the slider. Each line is a location: the further right you go, the more land the budget buys
               there at today&rsquo;s price per m². The dashed line marks one standard 648 m² Lagos plot.
             </p>
-            <BudgetScale items={priced} />
+            <BudgetLead items={priced} />
           </div>
         </section>
       ) : null}

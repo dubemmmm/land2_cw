@@ -13,6 +13,7 @@ import { formatDate } from "@/lib/metrics";
 import { againstMedianText } from "@/lib/listingMath";
 import { areaPhoto, photoCredits } from "@/lib/photos";
 import AerialView from "@/components/AerialView";
+import EnquiryForm from "@/components/EnquiryForm";
 import { AERIAL_CREDIT, hasAerial } from "@/lib/aerial";
 import { useCurrency } from "@/components/Currency";
 
@@ -421,6 +422,16 @@ export default function LocationDetailClient({ neighborhood, place = null, neigh
       ) : null}
 
       {market?.disclaimer ? <p className="focus-disclaimer">{market.disclaimer}</p> : null}
+
+      <EnquiryForm
+        source="area"
+        areaId={record.id}
+        title={`land in ${record.name}`}
+        lead={`Tell us the size, budget and use you have in mind, and an adviser who covers ${record.name} will come back with what is for sale.`}
+        hint="Size, budget, what the land is for (optional)"
+        consentFor={`land in ${record.name}`}
+      />
+
       {showsAreaPhotos && !lead?.own ? (
         <p className="sq-photo-credit">Area views are from Wikimedia Commons, Unsplash and Pexels, not photos of a specific plot or estate. {photoCredits}</p>
       ) : null}

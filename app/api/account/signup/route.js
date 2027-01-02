@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { clientIp, crossSiteResponse } from "@/lib/auth";
 import { alreadyRegisteredEmail, confirmEmail } from "@/lib/emailTemplates";
+import { sendLeadEmails } from "@/lib/leadMail";
+import { createLead } from "@/lib/leads";
 import { sendMail, siteUrl } from "@/lib/mailer";
 import { passwordProblem } from "@/lib/passwords";
 import { ROLES, allowAttempt, createUser, findUserByEmail, isEmail, issueToken, normalizeEmail } from "@/lib/userStore";
@@ -47,6 +49,13 @@ export async function POST(request) {
   }
 
   const user = await createUser({ name, email, phone, role, company, password });
+  // A new buyer is a lead too, so an agent follows up. A fault here never blocks the sign-up.
+  if (role === "customer") {
+    const [firstName, ...rest] = name.split(/\s+/);
+    await createLead({ source: "account", subject: "New buyer account", firstName, lastName: rest.join(" "), email, phone, message: "Created an account on Squaremeter.", ip: clientIp(request) })
+      .then(({ lead }) => sendLeadEmails(lead.id, base))
+      .catch((error) => console.error("[leads] sign-up lead not made:", error));
+  }
   const token = await issueToken(user.id, "verify");
   await sendMail({ to: email, ...confirmEmail({ name, role, link: `${base}/verify-email?token=${token}` }) });
   return NextResponse.json({ ok: true });

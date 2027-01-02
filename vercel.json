@@ -1,5 +1,6 @@
 {
   "crons": [
-    { "path": "/api/sync/airtable", "schedule": "0 4 * * *" }
+    { "path": "/api/sync/airtable", "schedule": "0 4 * * *" },
+    { "path": "/api/leads/daily", "schedule": "0 7 * * *" }
   ]
 }
