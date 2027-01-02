@@ -49,7 +49,7 @@ const NONE = BUDGETS.length - 1;
 // Plot sizes to choose between, in m². A standard Lagos plot is 648 m².
 const SIZES = [300, 500, 650, 1000, 1500, 2000, 3000, 5000, 10000, 20000, 50000, 100000];
 
-export default function ListingsTemplate({ listings, areas, fx = null, basePath = "/listings", initialArea = "all", initialBudget = 0, initialPart = "", initialUse = "", isAdmin = false }) {
+export default function ListingsTemplate({ listings, areas, featured = [], fx = null, basePath = "/listings", initialArea = "all", initialBudget = 0, initialPart = "", initialUse = "", isAdmin = false }) {
   const [area, setArea] = useState(areas.some((item) => item.id === initialArea) ? initialArea : "all");
   const [part, setPart] = useState(initialPart);
   const [query, setQuery] = useState("");
@@ -83,6 +83,14 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
       .flatMap((item) => [item, ...withPlots.filter((other) => parentOf(other) === item).map((other) => ({ ...other, partOf: item.name }))]);
   }, [areas, mine]);
   const placeById = useMemo(() => new Map(places.map((item) => [item.id, item])), [places]);
+  // Featured estates and areas that have plots to show: [{ ...place, count, from }].
+  const picks = useMemo(() => featured
+    .map((place) => {
+      const own = mine.filter((listing) => listing.neighborhoodId === place.areaId && (place.kind === "area" || slug(listing.estate) === place.id));
+      const prices = own.map((listing) => listing.askingPrice).filter((price) => price > 0);
+      return { ...place, count: own.length, from: prices.length ? Math.min(...prices) : 0 };
+    })
+    .filter((place) => place.count), [featured, mine]);
   const landUses = useMemo(() => valuesOf(mine, "landUse"), [mine]);
   const offers = useMemo(() => valuesOf(mine, "offerType"), [mine]);
   const documents = useMemo(() => valuesOf(mine, "titleDocument").slice(0, 6), [mine]);
@@ -173,6 +181,15 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
     address(value, "");
   }
 
+  // A featured estate opens its area with that part chosen; a featured area opens the area.
+  function choosePick(place) {
+    const within = place.kind === "area" ? "" : place.id;
+    const already = area === place.areaId && part === within;
+    setArea(already ? "all" : place.areaId);
+    setPart(already ? "" : within);
+    address(already ? "all" : place.areaId, already ? "" : within);
+  }
+
   function choosePart(next) {
     setPart(next);
     address(area, next);
@@ -223,6 +240,31 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
             {!current && figures.areas > 1 ? <div><dd>{figures.areas}</dd><dt>Neighbourhoods</dt></div> : null}
           </dl>
         </header>
+
+        {picks.length ? (
+          <section className="ls-picks" aria-labelledby="ls-picks">
+            <h2 id="ls-picks">Featured estates</h2>
+            <div className="ls-picks-row">
+              {picks.map((place) => {
+                const on = area === place.areaId && part === (place.kind === "area" ? "" : place.id);
+                const picture = place.photo || areaPhoto(place.areaId, 960)?.src;
+                return (
+                  <button type="button" className={`ls-pick ${on ? "is-on" : ""}`} aria-pressed={on} onClick={() => choosePick(place)} key={place.id}>
+                    {picture ? <img src={picture} alt="" loading="lazy" /> : null}
+                    <span className="ls-pick-text">
+                      <b>{place.name}</b>
+                      <small>
+                        {place.kind === "part" && place.areaName ? `${place.areaName}, ` : ""}
+                        {place.count} {place.count === 1 ? "plot" : "plots"}{place.from ? `, from ${money(place.from)}` : ""}
+                      </small>
+                    </span>
+                    {on ? <i aria-hidden="true"><Check size={15} /></i> : null}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
 
         <div className="ls-rail" role="group" aria-label="Choose an area">
           <button type="button" className={`ls-rail-tile ${!current ? "is-on" : ""}`} aria-pressed={!current} onClick={() => choose("all")}>
