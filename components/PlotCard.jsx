@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { MapPin } from "lucide-react";
 import AerialView from "@/components/AerialView";
 import { hasAerial } from "@/lib/aerial";
 import { areaPhoto, photo } from "@/lib/photos";
@@ -21,33 +20,40 @@ export default function PlotCard({ listing, href = `/listings/${listing.id}`, ba
   const flag = listing.listingStatus && listing.listingStatus !== "Available"
     ? listing.listingStatus
     : listing.offerType && listing.offerType !== "Sale" ? listing.offerType : "";
+  const rate = listing.askingPrice && listing.pricePerSqm ? `${money(listing.pricePerSqm)} per m²` : "";
+  const where = [listing.neighborhoodName, listing.estate && listing.estate !== listing.neighborhoodName ? listing.estate : ""].filter(Boolean).join(", ");
+  // The same card as on the listings page (Card in app/listings/ListingsTemplate.jsx):
+  // every row a fixed height, so a row of cards lines up.
   const content = (
     <>
-      {/* The plot's own image is a 3:2 card with its own lettering: shown whole, nothing over it. */}
-      <div className={`sq-plotcard-drawing has-photo ${own ? "is-own" : ""}`}>
+      <div className="sq-plotcard-drawing has-photo">
         {own ? <img className="sq-plotcard-photo" src={own} alt="" loading="lazy" /> : null}
         {aerial ? <AerialView areaId={listing.neighborhoodId} areaName={listing.neighborhoodName} estate={listing.estate} sizeSqm={listing.sizeSqm} bare /> : null}
         {area ? <img className="sq-plotcard-photo" src={area.src} alt="" loading="lazy" title={`Photo: ${area.credit}, ${area.license}`} /> : null}
-        {flag && !own ? <span className={`listing-status ${flag.toLowerCase().replace(/\s+/g, "-")}`}>{flag}</span> : null}
-        {listing.titleDocument && !own ? <span className="sq-stamp">{listing.titleDocument}</span> : null}
+        {flag || listing.titleDocument ? (
+          <span className="ls-pills">
+            {flag ? <em className="ls-pill is-off">{flag}</em> : null}
+            {listing.titleDocument ? <em className="ls-pill">{listing.titleDocument}</em> : null}
+          </span>
+        ) : null}
         {aerial ? <span className="sq-plotcard-cap">{listing.neighborhoodName} from above, not the plot</span> : null}
-        {area ? <span className="sq-plotcard-cap">Area view · {area.place}</span> : null}
+        {area ? <span className="sq-plotcard-cap">Area view, {area.place}</span> : null}
         {badge}
       </div>
       <div className="sq-plotcard-body">
-        <h3>{listing.title}</h3>
-        <p><MapPin size={13} aria-hidden="true" />{[listing.neighborhoodName, listing.estate, listing.landUse, own ? listing.titleDocument : "", own ? flag : ""].filter(Boolean).join(" · ")}</p>
-        <dl>
-          <div><dt>Area</dt><dd className="sq-fig">{listing.sizeSqm ? `${formatSqm(listing.sizeSqm)} m²` : "—"}</dd></div>
-          <div><dt>Per m²</dt><dd className="sq-fig">{money(listing.pricePerSqm)}</dd></div>
-          <div><dt>{price.label}</dt><dd className="sq-fig">{price.value || "—"}</dd></div>
-        </dl>
-        {note ? <p className="sq-plotcard-note">{note}</p> : null}
+        <span className="ls-c-where">{where}</span>
+        <h3 className="ls-c-title">{listing.title}</h3>
+        <span className="ls-c-price">
+          <b>{price.value || "Price on request"}</b>
+          <small>{rate}</small>
+        </span>
+        <span className="ls-c-sub">{[listing.sizeSqm ? `${formatSqm(listing.sizeSqm)} m²` : "Size not stated", listing.landUse].filter(Boolean).join(", ")}</span>
+        <span className="ls-c-note">{note || "\u00a0"}</span>
       </div>
     </>
   );
   return href
     // No prefetch: a page of cards would otherwise render two dozen listing pages on the server.
-    ? <Link className="sq-sheet sq-plotcard" href={href} prefetch={false}>{content}</Link>
-    : <article className="sq-sheet sq-plotcard">{content}</article>;
+    ? <Link className="sq-plotcard" href={href} prefetch={false}>{content}</Link>
+    : <article className="sq-plotcard">{content}</article>;
 }

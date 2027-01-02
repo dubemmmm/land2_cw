@@ -544,30 +544,23 @@ function toEstateSlug(id = "") {
 function EstateCard({ estate, area, relabel }) {
   const estimate = relabel(perSqmLabel(estate.current_estimated_price_label || estate.current_price_label));
   const picture = hasAerial(area.id) ? null : areaPhoto(area.id, 960);
-  const facts = [
-    ["Use", estate.primary_use || "Mixed use"],
-    ["Mapped land", mappedLand(estate.total_land_label)],
-    ["Plots", estate.available_plots]
-  ].filter(([, value]) => value);
+  const price = estimate ? estimate.replace(/\s*\/\s*m².*$/, "") : "Contact for pricing";
+  const sub = [estate.primary_use || "Mixed use", mappedLand(estate.total_land_label) ? `${mappedLand(estate.total_land_label)} mapped` : "", estate.available_plots ? `${estate.available_plots} plots` : ""].filter(Boolean).join(", ");
+  // The same rows as a plot card, each a fixed height, so the estates line up.
   return (
     <Link className="est-card" href={`/estates/${toEstateSlug(estate.id)}`}>
       <span className="est-pic">
         {picture ? <img src={picture.src} alt="" loading="lazy" /> : <AerialView areaId={area.id} areaName={area.name} estate={estate.name} variant="thumb" />}
-        <em className="est-status">{estate.status || "Status unknown"}</em>
-        <span className="est-go" aria-hidden="true"><ArrowUpRight size={17} /></span>
+        <span className="ls-pills"><em className="ls-pill">{estate.status || "Status unknown"}</em></span>
       </span>
       <span className="est-body">
-        <strong>{estate.name}</strong>
-        <small>{estate.developer ? `By ${estate.developer}` : area.name}</small>
-        <span className="est-price">
-          <b className="sq-fig">{estimate ? estimate.replace(/\s*\/\s*m².*$/, "") : "Contact for pricing"}</b>
-          {estimate ? <i>per m²{/est/i.test(estimate) ? ", estimated" : ""}</i> : null}
+        <span className="ls-c-where">{estate.developer ? `By ${estate.developer}` : area.name}</span>
+        <strong className="ls-c-title">{estate.name}</strong>
+        <span className="ls-c-price">
+          <b>{price}</b>
+          <small>{estimate ? `per m²${/est/i.test(estimate) ? ", estimated" : ""}` : ""}</small>
         </span>
-        <span className="est-facts">
-          {facts.map(([label, value]) => (
-            <span key={label}><i>{label}</i><b>{value}</b></span>
-          ))}
-        </span>
+        <span className="ls-c-sub">{sub}</span>
       </span>
     </Link>
   );

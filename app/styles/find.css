@@ -1523,21 +1523,41 @@
   }
 }
 
-/* An estate card is as tall as its own details, not as tall as the longest in its row. */
-.est-grid {
-  align-items: start;
-}
+
 
 /* ---------- Featured estates: CW's own picks, large, ahead of the areas ---------- */
 .ls-picks {
   margin-top: 36px;
 }
 
-.ls-picks h2 {
-  margin: 0 0 14px;
-  color: var(--ink);
-  font: 600 17px/1.2 var(--ls-font);
-  letter-spacing: 0;
+.ls-picks h2,
+.ls-rail-head h2 {
+  margin: 0;
+  color: var(--navy);
+  font: 500 24px/1.2 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+
+.ls-picks > p,
+.ls-rail-head p {
+  margin: 4px 0 16px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+/* The neighbourhoods are a separate list: a rule, space and their own heading. */
+.ls-rail-head {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.ls-rail-head p {
+  margin-bottom: 0;
+}
+
+.ls-rail-head + .ls-rail {
+  margin-top: 12px;
 }
 
 .ls-picks-row {
@@ -1636,9 +1656,7 @@
   outline-offset: 2px;
 }
 
-.ls-picks + .ls-rail {
-  margin-top: 28px;
-}
+
 
 @media (max-width: 960px) {
   .ls-picks-row {
@@ -1651,6 +1669,16 @@
 @media (max-width: 720px) {
   .ls-picks {
     margin-top: 24px;
+  }
+
+  .ls-picks h2,
+  .ls-rail-head h2 {
+    font-size: 21px;
+  }
+
+  .ls-rail-head {
+    margin-top: 30px;
+    padding-top: 24px;
   }
 
   .ls-picks-row {
@@ -1838,4 +1866,73 @@
   .bt .ls-grid {
     gap: 28px 16px;
   }
+}
+
+/* ---------- The same card on the home page, neighbourhood pages and for
+   estates: picture, then words on the page, every row a fixed height. ---------- */
+.sq-plotcard,
+.est-card,
+.est-card:hover {
+  display: block;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  text-decoration: none;
+  translate: none;
+}
+
+.sq-plotcard .sq-plotcard-drawing,
+.est-card .est-pic {
+  display: block;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+}
+
+.sq-plotcard .sq-plotcard-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+
+.sq-plotcard .sq-plotcard-body,
+.est-card .est-body {
+  display: block;
+  padding: 14px 0 0;
+  font-family: var(--font-sans);
+}
+
+.sq-plotcard h3.ls-c-title,
+.est-card strong.ls-c-title {
+  margin: 3px 0 0;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.sq-plotcard:hover .ls-c-title,
+.est-card:hover .ls-c-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* An estate's name is short: one line is enough. */
+.est-card .ls-c-title {
+  display: block;
+  height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.est-grid {
+  gap: 34px 20px;
 }

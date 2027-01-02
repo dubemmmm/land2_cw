@@ -244,6 +244,7 @@ export default function ListingsTemplate({ listings, areas, featured = [], fx = 
         {picks.length ? (
           <section className="ls-picks" aria-labelledby="ls-picks">
             <h2 id="ls-picks">Featured estates</h2>
+            <p>Estates CW is selling in now.</p>
             <div className="ls-picks-row">
               {picks.map((place) => {
                 const on = area === place.areaId && part === (place.kind === "area" ? "" : place.id);
@@ -266,6 +267,12 @@ export default function ListingsTemplate({ listings, areas, featured = [], fx = 
           </section>
         ) : null}
 
+        {picks.length ? (
+          <div className="ls-rail-head">
+            <h2>All neighbourhoods</h2>
+            <p>Every area with plots listed. Choose one to see only its plots.</p>
+          </div>
+        ) : null}
         <div className="ls-rail" role="group" aria-label="Choose an area">
           <button type="button" className={`ls-rail-tile ${!current ? "is-on" : ""}`} aria-pressed={!current} onClick={() => choose("all")}>
             <span className="ls-rail-pic">
