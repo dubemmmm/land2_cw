@@ -109,8 +109,7 @@ export default async function ListingPage({ params }) {
           fxRate: listing.fxRate,
           fxAsOf: listing.fxAsOf,
           agentName: listing.agentName,
-          agentPhone: listing.agentPhone,
-          sourceUrl: listing.sourceUrl
+          agentPhone: listing.agentPhone
         }}
         photos={photos}
         cards={thumbnailCards(listing)}

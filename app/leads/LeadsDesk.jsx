@@ -143,7 +143,8 @@ export default function LeadsDesk({ leads: initial, agents, admin, openId, statu
               </div>
               {selected.areaName ? <div><dt>Area</dt><dd>{selected.areaName}</dd></div> : null}
               <div><dt>Assigned to</dt><dd>{selected.agentName || "Nobody yet"}</dd></div>
-              {Object.keys(selected.tracking || {}).length ? <div><dt>Campaign</dt><dd>{Object.entries(selected.tracking).map(([key, value]) => `${key.replace("utm_", "")}: ${value}`).join(", ")}</dd></div> : null}
+              {selected.tracking?.chat ? <div><dt>Chat</dt><dd><a href={`/leads/chats/${selected.tracking.chat}`}>Read the transcript</a></dd></div> : null}
+              {Object.keys(selected.tracking || {}).filter((key) => key !== "chat").length ? <div><dt>Campaign</dt><dd>{Object.entries(selected.tracking).filter(([key]) => key !== "chat").map(([key, value]) => `${key.replace("utm_", "")}: ${value}`).join(", ")}</dd></div> : null}
             </dl>
             {selected.assignReason ? <p className="lead-why">{selected.assignReason}</p> : null}
 

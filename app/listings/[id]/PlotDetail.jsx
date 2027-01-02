@@ -90,7 +90,6 @@ export default function PlotDetail({ listing, photos, cards = [], areaViews = nu
               {base === "/listings" ? <a className="lp-ask" href="#enquire">Or send us an enquiry</a> : null}
             </div>
           ) : null}
-          {listing.sourceUrl ? <a className="lp-source" href={listing.sourceUrl} target="_blank" rel="noreferrer">See this plot on cwlagos.com</a> : null}
         </aside>
 
         <div className="lp-body">

@@ -4,6 +4,7 @@ import "./styles/components.css";
 import "./styles/shell.css";
 import "./styles/drawings.css";
 import "./styles/dashboard.css";
+import "./styles/chat.css";
 import "./styles/map.css";
 import "./styles/detail.css";
 import "./styles/reports.css";
@@ -21,7 +22,9 @@ import "./styles/find.css";
 import "./styles/motion.css";
 import { cookies } from "next/headers";
 import { CurrencyProvider } from "@/components/Currency";
+import ChatWidget from "@/components/ChatWidget";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { chatEnabled } from "@/lib/assistant/run";
 import LeadTags from "@/components/LeadTags";
 import MotionRoot from "@/components/Motion";
 import { motionBoot } from "@/lib/motionBoot";
@@ -65,6 +68,7 @@ export default async function RootLayout({ children }) {
         <LeadTags />
         <CurrencyProvider initial={chosen} rate={fx?.rate || 0} asOf={fx?.asOf || null}>
           {children}
+          <ChatWidget enabled={chatEnabled()} />
         </CurrencyProvider>
         {/* WHATSAPP_NUMBER: the CW line in international form, e.g. 2348012345678. */}
         <WhatsAppButton number={process.env.WHATSAPP_NUMBER} />

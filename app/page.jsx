@@ -10,7 +10,7 @@ import Distribution from "@/components/Distribution";
 import { getListingStats } from "@/lib/listingStats";
 import { getLandListings } from "@/lib/listingStore";
 import { getNeighborhoods } from "@/lib/neighborhoodStore";
-import { areaPhoto, photo, photoCredits } from "@/lib/photos";
+import { areaPhoto, photo } from "@/lib/photos";
 import { layoutCartogram, priceBasisLabel } from "@/lib/plot";
 import { loadMarket } from "@/lib/landBible";
 import { Scrub, Words } from "@/components/MotionText";
@@ -295,7 +295,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <SiteFooter note={`Area photos from Wikimedia Commons, Unsplash and Pexels. ${photoCredits}`} />
+      <SiteFooter />
     </main>
   );
 }
