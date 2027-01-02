@@ -405,7 +405,7 @@ export default function ListingsTemplate({ listings, areas, featured = [], fx = 
             <button type="button" className="ls-done" onClick={clearAll}>Clear all filters</button>
           </div>
         ) : view === "grid" ? (
-          <ul className={`ls-grid ${!chosen.length && sortBy === "newest" && visible.length > 3 ? "has-lead" : ""}`} data-mo-group="">
+          <ul className="ls-grid" data-mo-group="">
             {visible.slice(0, shown).map((listing) => (
               <li key={listing.id}><Card listing={listing} place={placeById.get(listing.neighborhoodId)} base={basePath} /></li>
             ))}
@@ -515,32 +515,33 @@ function Verdict({ diff, text }) {
   return <span className={`ls-verdict ${diff < -2 ? "is-below" : ""}`}>{text}</span>;
 }
 
-// Also the card under "Similar plots" on a plot's own page.
+// Also the card under "Similar plots" on a plot's own page. Every card has the
+// same rows, each a fixed height, so a grid of them lines up whatever a plot
+// has to say: where, a two-line title, price beside its rate, size and use,
+// and how the price sits against the area (left blank when that is not known).
 export function Card({ listing, place, base = "/listings" }) {
   const { price, rate, quoted, size, where, offMarket, notes, diff, verdict } = useDescribed(listing, place);
-  // The title document sits on the picture, except on a plot's own image, which is shown with nothing over it.
-  const onPicture = !listing.photo ? listing.titleDocument : "";
-  const line = [where, listing.photo ? listing.titleDocument : "", ...notes].filter(Boolean).join(", ");
+  const pills = [listing.titleDocument, ...notes].filter(Boolean).slice(0, 2);
   return (
     <Link className={`ls-card ${offMarket ? "is-off" : ""}`} href={`${base}/${listing.id}`} prefetch={false}>
       <span className="ls-card-top">
         <Picture listing={listing} size={size} aerial />
-        {onPicture ? <em className="ls-chip">{onPicture}</em> : null}
-        {offMarket ? <em className="ls-off">{offMarket}</em> : null}
+        {pills.length || offMarket ? (
+          <span className="ls-pills">
+            {offMarket ? <em className="ls-pill is-off">{offMarket}</em> : null}
+            {pills.map((pill) => <em className="ls-pill" key={pill}>{pill}</em>)}
+          </span>
+        ) : null}
       </span>
       <span className="ls-card-body">
-        <span className="ls-meta ls-where"><MapPin size={13} aria-hidden="true" />{line}</span>
-        <span className="ls-title">{listing.title}</span>
-        <span className="ls-price">
+        <span className="ls-c-where">{where}</span>
+        <span className="ls-c-title">{listing.title}</span>
+        <span className="ls-c-price">
           <b>{price}</b>
-          {quoted ? <small>quoted {quoted}</small> : null}
+          <small>{rate ? `${rate} per m²` : quoted ? `quoted ${quoted}` : ""}</small>
         </span>
-        <span className="ls-facts">
-          <span><b>{size || "Not stated"}</b><i>Size</i></span>
-          <span><b>{rate || "On request"}</b><i>Per m²</i></span>
-          <span><b>{listing.landUse || "Not stated"}</b><i>Land use</i></span>
-        </span>
-        <Verdict diff={diff} text={verdict} />
+        <span className="ls-c-sub">{[size || "Size not stated", listing.landUse].filter(Boolean).join(", ")}</span>
+        <span className={`ls-c-note ${diff !== null && diff < -2 ? "is-below" : ""}`}>{verdict || "\u00a0"}</span>
       </span>
     </Link>
   );
