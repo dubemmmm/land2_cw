@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Mail, Phone } from "lucide-react";
 import { useState } from "react";
 import { AreaSentence, FxNote } from "./PriceSentences";
 import AerialView from "@/components/AerialView";
@@ -60,20 +61,33 @@ export default function PlotDetail({ listing, photos, cards = [], areaViews = nu
 
           {listing.agentName || digits ? (
             <div className="lp-call">
-              <div className="lp-agent">
-                {agent?.photo ? <img src={agent.photo} alt="" loading="lazy" /> : null}
-                <p>
-                  {digits ? "Call" : "Listed by"} <b>{listing.agentName || "CW Real Estate"}</b>
-                  <span>{agent?.role || "CW Real Estate"}</span>
-                </p>
-              </div>
-              {digits ? (
+              <h2 className="lp-call-title">Contact agent</h2>
+              {agent?.photo ? (
+                // The agent's profile, as on cwlagos.com: their portrait with name and contact details over it.
+                <div className="lp-profile">
+                  <img src={agent.photo} alt={`${agent.name}, ${agent.role || "CW Real Estate"}`} loading="lazy" />
+                  <div className="lp-profile-text">
+                    <b>{agent.name}</b>
+                    <span>{agent.role || "CW Real Estate"}</span>
+                    <ul>
+                      {digits ? <li><a href={`tel:+${digits}`}><Phone size={16} aria-hidden="true" />{listing.agentPhone}</a></li> : null}
+                      {agent.email ? <li><a href={`mailto:${agent.email}?subject=${encodeURIComponent(listing.title)}`}><Mail size={16} aria-hidden="true" />{agent.email}</a></li> : null}
+                    </ul>
+                  </div>
+                </div>
+              ) : (
                 <>
-                  <a className="lp-phone" href={`tel:+${digits}`}>{listing.agentPhone}</a>
-                  <a className="lp-btn" href={`https://wa.me/${digits}?text=${encodeURIComponent(`Hello, I am asking about "${listing.title}".`)}`} target="_blank" rel="noreferrer">Message on WhatsApp</a>
-                  {base === "/listings" ? <a className="lp-ask" href="#enquire">Or send us an enquiry</a> : null}
+                  <div className="lp-agent">
+                    <p>
+                      {digits ? "Call" : "Listed by"} <b>{listing.agentName || "CW Real Estate"}</b>
+                      <span>{agent?.role || "CW Real Estate"}</span>
+                    </p>
+                  </div>
+                  {digits ? <a className="lp-phone" href={`tel:+${digits}`}>{listing.agentPhone}</a> : null}
                 </>
-              ) : null}
+              )}
+              {digits ? <a className="lp-btn" href={`https://wa.me/${digits}?text=${encodeURIComponent(`Hello, I am asking about "${listing.title}".`)}`} target="_blank" rel="noreferrer">Message on WhatsApp</a> : null}
+              {base === "/listings" ? <a className="lp-ask" href="#enquire">Or send us an enquiry</a> : null}
             </div>
           ) : null}
           {listing.sourceUrl ? <a className="lp-source" href={listing.sourceUrl} target="_blank" rel="noreferrer">See this plot on cwlagos.com</a> : null}

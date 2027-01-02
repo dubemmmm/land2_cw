@@ -1352,3 +1352,100 @@
     overflow-x: auto;
   }
 }
+
+/* ---------- The agent's profile on a plot ---------- */
+.lp-call {
+  justify-items: stretch;
+}
+
+.lp-call-title {
+  margin-bottom: 14px;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.lp-profile {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 15 / 16;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--navy);
+}
+
+.lp-profile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+
+.lp-profile::after {
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(to bottom, rgba(8, 12, 20, 0), rgba(8, 12, 20, 0.86) 62%);
+  content: "";
+}
+
+.lp-profile-text {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  left: 22px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  color: #ffffff;
+  font-family: var(--font-sans);
+}
+
+.lp-profile-text b {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.lp-profile-text > span {
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+}
+
+.lp-profile-text ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.34);
+  list-style: none;
+}
+
+.lp .lp-profile-text a {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  max-width: 100%;
+  color: #ffffff;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.lp-profile-text a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-profile-text svg {
+  flex: none;
+}
+
+.lp-call .lp-btn,
+.lp-call .lp-ask {
+  max-width: 480px;
+}
+
+.lp-call .lp-btn {
+  justify-content: center;
+}
