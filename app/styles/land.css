@@ -1493,14 +1493,6 @@ button.ls-tool:hover {
   background: var(--navy-300);
 }
 
-.lp-source {
-  display: inline-block;
-  margin-top: 18px;
-  color: var(--muted);
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
 /* ---------- Facts and the seller's words ---------- */
 .lp-body {
@@ -2281,4 +2273,60 @@ button.ls-tool:hover {
   .bt-track i {
     transition: none;
   }
+}
+
+/* ---------- Briefing: quieter type. Medium-weight headings at reading sizes,
+   in the same face as the home page, instead of heavy condensed display. ---------- */
+.bt-head h1,
+.bt-section-head h2,
+.bt-ladder-value b,
+.bt-amount,
+.bt-area-facts h3 {
+  font-family: var(--font-sans);
+  font-stretch: normal;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+}
+
+.bt-head h1 {
+  max-width: 18em;
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.06;
+}
+
+.bt-lead {
+  font-size: 16.5px;
+}
+
+.bt-section-head h2 {
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: 1.12;
+}
+
+.bt-section-head p {
+  font-size: 15px;
+}
+
+.bt-amount {
+  font-size: clamp(40px, 4.4vw, 60px);
+  line-height: 1;
+}
+
+.bt-answer {
+  font-size: 16px;
+}
+
+.bt-area-facts h3 {
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.05;
+}
+
+.bt-ladder-value b {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.bt-ladder-name {
+  font-size: 16px;
+  font-weight: 500;
 }

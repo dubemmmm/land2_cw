@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check, LayoutGrid, List, Map as MapIcon, MapPin, Search, X } from "lucide-react";
+import { ArrowRight, Check, LayoutGrid, List, Map as MapIcon, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AreaMap from "./AreaMap";
 import AerialView from "@/components/AerialView";
-import { rateText, useCurrency } from "@/components/Currency";
-import { AERIAL_CREDIT, hasAerial } from "@/lib/aerial";
+import { useCurrency } from "@/components/Currency";
+import { hasAerial } from "@/lib/aerial";
 import { BUDGETS, USD_BUDGETS, budgetStopFor } from "@/lib/budgets";
 import { againstMedian } from "@/lib/listingMath";
 import { formatUsd } from "@/lib/money";
-import { areaPhoto, photo, photoCredits } from "@/lib/photos";
+import { areaPhoto, photo } from "@/lib/photos";
 import { formatSqm, headlinePrice, quotedPrice } from "@/lib/plot";
 
 const PAGE_SIZE = 24;
@@ -44,11 +44,22 @@ function valuesOf(listings, field) {
 
 // The listings page: the areas as photographs, the filters in a bar across the
 // top, and the plots as pictures or as a table.
+// The last budget stop means "no limit"; the same number stands for a bound that is not set.
+const NONE = BUDGETS.length - 1;
+// Plot sizes to choose between, in m². A standard Lagos plot is 648 m².
+const SIZES = [300, 500, 650, 1000, 1500, 2000, 3000, 5000, 10000, 20000, 50000, 100000];
+
 export default function ListingsTemplate({ listings, areas, fx = null, basePath = "/listings", initialArea = "all", initialBudget = 0, initialPart = "", initialUse = "", isAdmin = false }) {
   const [area, setArea] = useState(areas.some((item) => item.id === initialArea) ? initialArea : "all");
   const [part, setPart] = useState(initialPart);
   const [query, setQuery] = useState("");
+  // The budget and the plot size each have a lower and an upper bound. A bound
+  // is a stop on its list; NONE means it is not set.
   const [budgetStop, setBudgetStop] = useState(() => budgetStopFor(initialBudget));
+  const [budgetFrom, setBudgetFrom] = useState(NONE);
+  const [sizeFrom, setSizeFrom] = useState(NONE);
+  const [sizeTo, setSizeTo] = useState(NONE);
+  const [moreOpen, setMoreOpen] = useState(() => budgetStopFor(initialBudget) !== NONE);
   const [landUse, setLandUse] = useState(() => (listings.some((listing) => listing.landUse === initialUse) ? initialUse : ""));
   const [offer, setOffer] = useState("");
   const [titleDoc, setTitleDoc] = useState("");
@@ -97,6 +108,10 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
   // The budget is compared in naira whichever currency it was chosen in.
   const budget = inDollars ? USD_BUDGETS[budgetStop] * rate : BUDGETS[budgetStop];
   const budgetText = inDollars ? formatUsd(USD_BUDGETS[budgetStop]) : money(budget);
+  const budgetMin = budgetFrom === NONE ? 0 : inDollars ? USD_BUDGETS[budgetFrom] * rate : BUDGETS[budgetFrom];
+  const budgetMinText = budgetFrom === NONE ? "" : inDollars ? formatUsd(USD_BUDGETS[budgetFrom]) : money(budgetMin);
+  const sizeMin = sizeFrom === NONE ? 0 : SIZES[sizeFrom];
+  const sizeMax = sizeTo === NONE ? 0 : SIZES[sizeTo];
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -104,7 +119,11 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
       .filter((listing) => {
         if (current && listing.neighborhoodId !== current.id) return false;
         if (currentPart && slug(listing.estate) !== currentPart.id) return false;
+        // A plot with no price or no size cannot be shown to fit a bound on it.
         if (budget && !(listing.askingPrice > 0 && listing.askingPrice <= budget)) return false;
+        if (budgetMin && !(listing.askingPrice >= budgetMin)) return false;
+        if (sizeMin && !(listing.sizeSqm >= sizeMin)) return false;
+        if (sizeMax && !(listing.sizeSqm > 0 && listing.sizeSqm <= sizeMax)) return false;
         if (landUse && listing.landUse !== landUse) return false;
         if (offer && listing.offerType !== offer) return false;
         if (titleDoc && listing.titleDocument !== titleDoc) return false;
@@ -117,7 +136,7 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
         if (sortBy === "size-high") return b.sizeSqm - a.sizeSqm;
         return String(b.listedAt).localeCompare(String(a.listedAt));
       });
-  }, [budget, current, currentPart, landUse, mine, offer, query, sortBy, titleDoc]);
+  }, [budget, budgetMin, current, currentPart, landUse, mine, offer, query, sizeMax, sizeMin, sortBy, titleDoc]);
 
   // What the header says about the plots on show.
   const figures = useMemo(() => {
@@ -134,7 +153,7 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
 
   useEffect(() => {
     setShown(PAGE_SIZE);
-  }, [area, budgetStop, landUse, offer, part, query, sortBy, titleDoc, view]);
+  }, [area, budgetFrom, budgetStop, landUse, offer, part, query, sizeFrom, sizeTo, sortBy, titleDoc, view]);
 
   // The address keeps the area and the part, so a filtered list can be shared.
   function address(location, within) {
@@ -163,12 +182,20 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
   const chosen = [
     current ? { label: current.name, clear: () => choose("all") } : null,
     currentPart ? { label: currentPart.name, clear: () => choosePart("") } : null,
-    budget ? { label: `Up to ${budgetText}`, clear: () => setBudgetStop(BUDGETS.length - 1) } : null,
+    budget || budgetMin
+      ? { label: budget && budgetMin ? `${budgetMinText} to ${budgetText}` : budget ? `Up to ${budgetText}` : `From ${budgetMinText}`, clear: () => { setBudgetStop(NONE); setBudgetFrom(NONE); } }
+      : null,
+    sizeMin || sizeMax
+      ? { label: sizeMin && sizeMax ? `${formatSqm(sizeMin)} to ${formatSqm(sizeMax)} m²` : sizeMax ? `Up to ${formatSqm(sizeMax)} m²` : `From ${formatSqm(sizeMin)} m²`, clear: () => { setSizeFrom(NONE); setSizeTo(NONE); } }
+      : null,
     landUse ? { label: landUse, clear: () => setLandUse("") } : null,
     offer ? { label: offer, clear: () => setOffer("") } : null,
     titleDoc ? { label: titleDoc, clear: () => setTitleDoc("") } : null,
     query.trim() ? { label: `“${query.trim()}”`, clear: () => setQuery("") } : null
   ].filter(Boolean);
+
+  // How many of the choices behind "More filters" are in force.
+  const moreCount = (budget || budgetMin ? 1 : 0) + (sizeMin || sizeMax ? 1 : 0);
 
   function clearAll() {
     chosen.forEach((item) => item.clear());
@@ -230,18 +257,54 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
               {query ? <button type="button" aria-label="Clear the search" onClick={() => setQuery("")}><X size={15} aria-hidden="true" /></button> : null}
             </span>
           </label>
-          <label className="ls-field">
-            <span>Budget</span>
-            <select value={budgetStop} onChange={(event) => setBudgetStop(Number(event.target.value))}>
-              {BUDGETS.map((amount, stop) => (
-                <option value={stop} key={stop}>{amount ? `Up to ${inDollars ? formatUsd(USD_BUDGETS[stop]) : money(amount)}` : "Any budget"}</option>
-              ))}
-            </select>
-          </label>
           <Pick title="Land use" any="Any use" options={landUses} value={landUse} onChange={setLandUse} />
           <Pick title="Title document" any="Any title" options={documents} value={titleDoc} onChange={setTitleDoc} />
           <Pick title="Offer" any="Any offer" options={offers} value={offer} onChange={setOffer} />
+          <button type="button" className={`ls-filters ${moreOpen ? "is-open" : ""}`} aria-expanded={moreOpen} aria-controls="ls-bounds" onClick={() => setMoreOpen((open) => !open)}>
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            More filters
+            {moreCount ? <b>{moreCount}</b> : null}
+          </button>
           <button type="button" className="ls-clear" disabled={!chosen.length} onClick={clearAll}>Clear filters</button>
+
+          {moreOpen ? (
+            <div className="ls-bounds-row" id="ls-bounds">
+              <div className="ls-bound" role="group" aria-label="Budget">
+                <p>Budget</p>
+                <label>
+                  <span>From</span>
+                  <select value={budgetFrom} onChange={(event) => setBudgetFrom(Number(event.target.value))}>
+                    <option value={NONE}>No minimum</option>
+                    {BUDGETS.slice(0, NONE).map((amount, stop) => (budgetStop === NONE || stop <= budgetStop ? <option value={stop} key={stop}>{inDollars ? formatUsd(USD_BUDGETS[stop]) : money(amount)}</option> : null))}
+                  </select>
+                </label>
+                <label>
+                  <span>To</span>
+                  <select value={budgetStop} onChange={(event) => setBudgetStop(Number(event.target.value))}>
+                    <option value={NONE}>No maximum</option>
+                    {BUDGETS.slice(0, NONE).map((amount, stop) => (budgetFrom === NONE || stop >= budgetFrom ? <option value={stop} key={stop}>{inDollars ? formatUsd(USD_BUDGETS[stop]) : money(amount)}</option> : null))}
+                  </select>
+                </label>
+              </div>
+              <div className="ls-bound" role="group" aria-label="Plot size">
+                <p>Plot size</p>
+                <label>
+                  <span>From</span>
+                  <select value={sizeFrom} onChange={(event) => setSizeFrom(Number(event.target.value))}>
+                    <option value={NONE}>No minimum</option>
+                    {SIZES.map((sqm, stop) => (sizeTo === NONE || stop <= sizeTo ? <option value={stop} key={stop}>{formatSqm(sqm)} m²</option> : null))}
+                  </select>
+                </label>
+                <label>
+                  <span>To</span>
+                  <select value={sizeTo} onChange={(event) => setSizeTo(Number(event.target.value))}>
+                    <option value={NONE}>No maximum</option>
+                    {SIZES.map((sqm, stop) => (sizeFrom === NONE || stop >= sizeFrom ? <option value={stop} key={stop}>{formatSqm(sqm)} m²</option> : null))}
+                  </select>
+                </label>
+              </div>
+            </div>
+          ) : null}
         </form>
 
         {parts.length ? (
@@ -339,14 +402,7 @@ export default function ListingsTemplate({ listings, areas, fx = null, basePath 
           </div>
         </aside>
 
-        <p className="ls-foot">
-          Prices are what sellers are asking, not what plots sold for. "Typical" is the middle asking price per m² in that area. A plot with no photo of its own is shown as its area from above: the line is the area's boundary, not the plot, and the small picture shows the plot's size to scale, not where it is. Ask us for more about any plot. {AERIAL_CREDIT}.
-          {inDollars
-            ? <> Naira prices are shown in dollars at {rateText(rate)}{fx?.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</>
-            : fx && mine.some((listing) => listing.converted) ? <> Dollar prices are shown in naira at {rateText(fx.rate)}{fx.asOf ? ` (rate of ${fx.asOf})` : ""}, with <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">rates by Exchange Rate API</a>.</> : null}
-          {" "}Area photos are from Wikimedia Commons, Unsplash and Pexels, not photos of the plots. {photoCredits}.
-          {isAdmin ? <> <Link href="/data/listings">Listings sync</Link>.</> : null}
-        </p>
+        {isAdmin ? <p className="ls-foot"><Link href="/data/listings">Listings sync</Link></p> : null}
       </div>
     </div>
   );
