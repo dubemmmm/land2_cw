@@ -1,0 +1,241 @@
+/* Motion. One file, driven by components/Motion.jsx.
+   Every starting state sits under html.mo-ready, which is only set when the
+   visitor has not asked for reduced motion and the script is running. Without
+   it the page is simply still and complete. Colours come from tokens.css. */
+
+:root {
+  --mo-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --mo-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Reveal on scroll ---------- */
+.mo-ready [data-mo="rise"]:not([data-in]),
+.mo-ready [data-mo-group] > :not([data-in]) {
+  opacity: 0;
+  translate: 0 28px;
+}
+
+.mo-ready [data-mo="fade"]:not([data-in]) {
+  opacity: 0;
+}
+
+.mo-ready [data-mo="rise"][data-in],
+.mo-ready [data-mo-group] > [data-in] {
+  animation: mo-rise 900ms var(--mo-ease) var(--mo-d, 0ms) backwards;
+}
+
+.mo-ready [data-mo="fade"][data-in] {
+  animation: mo-fade 900ms ease var(--mo-d, 0ms) backwards;
+}
+
+@keyframes mo-rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+
+@keyframes mo-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A photograph uncovered from the bottom up while it settles back. */
+.mo-frame {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+}
+
+/* The clip sits on the picture, not the frame: a fully clipped frame is never
+   reported as in view, so it would never start. */
+.mo-ready [data-mo="wipe"]:not([data-in]) img {
+  clip-path: inset(100% 0 0 0);
+}
+
+.mo-ready [data-mo="wipe"][data-in] img {
+  animation:
+    mo-wipe 1300ms var(--mo-ease-out) var(--mo-d, 0ms) backwards,
+    mo-settle 1900ms var(--mo-ease-out) var(--mo-d, 0ms) backwards;
+}
+
+@keyframes mo-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes mo-settle {
+  from {
+    scale: 1.22;
+  }
+}
+
+/* Words (or letters) that rise out of their own line. */
+.mo-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.mo-w > span {
+  display: inline-block;
+}
+
+.mo-ready [data-mo="words"]:not([data-in]) .mo-w > span {
+  translate: 0 115%;
+}
+
+.mo-ready [data-mo="words"][data-in] .mo-w > span {
+  animation: mo-word 1000ms var(--mo-ease-out) calc(var(--mo-d, 0ms) + var(--i) * 55ms) backwards;
+}
+
+@keyframes mo-word {
+  from {
+    translate: 0 115%;
+  }
+}
+
+/* A paragraph inked in by the scroll: each word waits for its turn. */
+.mo-ready [data-mo-scrub] .mo-sw {
+  opacity: clamp(0.16, calc((var(--p, 0) * (var(--n) + 5) - var(--i)) / 5), 1);
+  transition: opacity 160ms linear;
+}
+
+/* A photograph that drifts a little slower than the page. */
+.mo-ready .mo-drift {
+  scale: 1.14;
+  translate: 0 calc((var(--v, 0.5) - 0.5) * 12%);
+  will-change: translate;
+}
+
+/* ---------- Page load: the hero ---------- */
+.mo-ready .hm-hero-photo {
+  animation: mo-hero-photo 2400ms var(--mo-ease-out) backwards;
+}
+
+@keyframes mo-hero-photo {
+  from {
+    scale: 1.3;
+    opacity: 0.4;
+  }
+}
+
+/* ---------- Reading progress, the thin line CW sites carry ---------- */
+.mo-progress {
+  display: none;
+}
+
+.mo-ready .mo-progress {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 200;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  scale: var(--mo-scroll, 0) 1;
+  pointer-events: none;
+}
+
+/* ---------- The bar lifts once the page moves ---------- */
+.sq-nav {
+  transition: box-shadow 300ms ease, background-color 300ms ease;
+}
+
+[data-scrolled] .sq-nav {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 30px -18px rgba(17, 29, 66, 0.35);
+}
+
+/* ---------- Bars that fill ---------- */
+.mo-ready .land-dist:not([data-in]) .land-dist-bar {
+  clip-path: inset(0 100% 0 0);
+}
+
+.mo-ready .land-dist[data-in] .land-dist-bar {
+  animation: mo-fill 1300ms var(--mo-ease-out) calc(var(--mo-d, 0ms) + 200ms) backwards;
+}
+
+@keyframes mo-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---------- Answers to the pointer ---------- */
+.cw-btn svg,
+.cw-link svg {
+  transition: translate 300ms var(--mo-ease);
+}
+
+.cw-btn:hover svg,
+.cw-link:hover svg {
+  translate: 4px 0;
+}
+
+.sq-plotcard .sq-plotcard-photo,
+.sq-plotcard .av-stage,
+.ls-card .ls-pic img,
+.ls-card .av-stage,
+.land-table tbody th img {
+  transition: scale 900ms var(--mo-ease-out);
+}
+
+.sq-plotcard:hover .sq-plotcard-photo,
+.sq-plotcard:hover .av-stage,
+.ls-card:hover .ls-pic img,
+.ls-card:hover .av-stage {
+  scale: 1.05;
+}
+
+.land-table tbody th a {
+  overflow: hidden;
+}
+
+.land-table tbody tr:hover th img {
+  scale: 1.12;
+}
+
+.land-lagos-photos .mo-frame img,
+.land-method .mo-frame img {
+  transition: scale 1200ms var(--mo-ease-out);
+}
+
+.land-lagos-photos figure:hover .mo-frame img,
+.land-method .mo-frame:hover img {
+  scale: 1.04;
+}
+
+/* ---------- Footer: the name, set large ---------- */
+.sq-footer .cw-container {
+  container-type: inline-size;
+}
+
+.sq-footer-mark {
+  margin: 56px 0 28px;
+  font: 600 16.6cqw/0.86 var(--font-sans);
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  padding-bottom: 0.14em;
+  user-select: none;
+}
+
+.sq-footer-mark .mo-w {
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+
+.mo-ready .sq-footer-mark[data-in] .mo-w > span {
+  animation-duration: 1200ms;
+  animation-delay: calc(var(--i) * 45ms);
+}

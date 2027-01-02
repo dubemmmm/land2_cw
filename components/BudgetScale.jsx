@@ -16,7 +16,8 @@ const M = { top: 20, right: 20, bottom: 34, left: 54 };
 
 // Budget against land: one line per location (m² bought as budget rises),
 // a slider that moves the cursor, and the standard 648 m² plot as a reference line.
-export default function BudgetScale({ items, initial = 500e6 }) {
+// `onBudget` is told the budget on show, as the visitor reads it ("₦500M").
+export default function BudgetScale({ items, initial = 500e6, onBudget }) {
   const wrapRef = useRef(null);
   const [width, setWidth] = useState(720);
   const { currency, rate } = useCurrency();
@@ -37,6 +38,11 @@ export default function BudgetScale({ items, initial = 500e6 }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
+  const budgetLabel = format(budget);
+  useEffect(() => {
+    onBudget?.(budgetLabel);
+  }, [budgetLabel, onBudget]);
 
   // Prices per m² in the currency on show.
   const perUnit = currency === "USD" && rate ? rate : 1;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Letters } from "@/components/MotionText";
 
 export default function SiteFooter({ note }) {
   const year = new Date().getFullYear();
@@ -28,6 +29,7 @@ export default function SiteFooter({ note }) {
             </ul>
           </div>
         </div>
+        <p className="sq-footer-mark" aria-hidden="true" data-mo="words"><Letters text="Squaremeter" /></p>
         <p className="sq-footer-legal">
           © {year} CW Real Estate. Prices are sellers&rsquo; asking prices and estimates from tracked market data, and may
           differ from final transaction prices. They are not legal, survey or valuation advice. Dollar prices are

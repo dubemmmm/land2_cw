@@ -327,7 +327,7 @@
 
 .sq-carto-readout {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  grid-template-columns: 1.1fr 0.9fr 1.6fr;
   margin-top: 18px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-lg);
@@ -367,10 +367,8 @@
   align-items: center;
   gap: 8px;
   margin-top: 8px;
-  font: 500 15px/1.15 var(--font-sans);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font: 500 15px/1.25 var(--font-sans);
+  text-wrap: balance;
 }
 
 .sq-carto-readout strong.sq-fig {

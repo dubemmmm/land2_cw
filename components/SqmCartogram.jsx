@@ -25,7 +25,7 @@ export default function SqmCartogram({ layout, onNavy = true }) {
               href={item.href}
               className={`sq-carto-plot ${isActive ? "active" : ""}`}
               style={{ animationDelay: `${index * 70}ms` }}
-              aria-label={`${item.name}: ${relabel(item.priceLabel)}, ${item.confidenceLevel} confidence`}
+              aria-label={`${item.name}: ${relabel(item.priceLabel)}`}
               onMouseEnter={() => setActiveId(item.id)}
               onFocus={() => setActiveId(item.id)}
             >
@@ -37,8 +37,6 @@ export default function SqmCartogram({ layout, onNavy = true }) {
               ) : (
                 <rect className="sq-carto-fill" x={item.x} y={item.y} width={item.side} height={item.side} />
               )}
-              <circle className="sq-carto-grade-bg" cx={item.x + item.side - 13} cy={item.y + 13} r="7.5" />
-              <circle className={`sq-carto-grade sq-carto-${item.pattern}`} cx={item.x + item.side - 13} cy={item.y + 13} r="4.5" />
               <rect className="sq-carto-line" x={item.x} y={item.y} width={item.side} height={item.side} pathLength="1" />
               {[[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => (
                 <rect className="sq-carto-beacon" key={`${dx}${dy}`} x={item.x + dx * item.side - 2.5} y={item.y + dy * item.side - 2.5} width="5" height="5" />
@@ -66,10 +64,6 @@ export default function SqmCartogram({ layout, onNavy = true }) {
         <div>
           <span>Based on</span>
           <strong className="sq-fig">{active.basisLabel}</strong>
-        </div>
-        <div>
-          <span>Confidence</span>
-          <strong className="sq-fig"><i className={`sq-pat sq-pat-${active.pattern}`} aria-hidden="true" />{active.confidence || "—"}</strong>
         </div>
       </figcaption>
     </figure>

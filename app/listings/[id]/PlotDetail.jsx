@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { Mail, Phone } from "lucide-react";
 import { useState } from "react";
 import { AreaSentence, FxNote } from "./PriceSentences";
 import AerialView from "@/components/AerialView";
+import EnquiryForm from "@/components/EnquiryForm";
 import { useCurrency } from "@/components/Currency";
 import { AERIAL_CREDIT, hasAerial, hasAerialPart } from "@/lib/aerial";
 import { againstMedian } from "@/lib/listingMath";
@@ -30,7 +32,7 @@ export default function PlotDetail({ listing, photos, cards = [], areaViews = nu
     <article className="lp">
       <link rel="stylesheet" href={FONT} precedence="default" />
 
-      <header className="lp-head">
+      <header className="lp-head" data-mo="rise">
         <nav aria-label="Breadcrumb">
           <Link href={base}>All plots</Link>
           <span aria-hidden="true">/</span>
@@ -59,19 +61,33 @@ export default function PlotDetail({ listing, photos, cards = [], areaViews = nu
 
           {listing.agentName || digits ? (
             <div className="lp-call">
-              <div className="lp-agent">
-                {agent?.photo ? <img src={agent.photo} alt="" loading="lazy" /> : null}
-                <p>
-                  {digits ? "Call" : "Listed by"} <b>{listing.agentName || "CW Real Estate"}</b>
-                  <span>{agent?.role || "CW Real Estate"}</span>
-                </p>
-              </div>
-              {digits ? (
+              <h2 className="lp-call-title">Contact agent</h2>
+              {agent?.photo ? (
+                // The agent's profile, as on cwlagos.com: their portrait with name and contact details over it.
+                <div className="lp-profile">
+                  <img src={agent.photo} alt={`${agent.name}, ${agent.role || "CW Real Estate"}`} loading="lazy" />
+                  <div className="lp-profile-text">
+                    <b>{agent.name}</b>
+                    <span>{agent.role || "CW Real Estate"}</span>
+                    <ul>
+                      {digits ? <li><a href={`tel:+${digits}`}><Phone size={16} aria-hidden="true" />{listing.agentPhone}</a></li> : null}
+                      {agent.email ? <li><a href={`mailto:${agent.email}?subject=${encodeURIComponent(listing.title)}`}><Mail size={16} aria-hidden="true" />{agent.email}</a></li> : null}
+                    </ul>
+                  </div>
+                </div>
+              ) : (
                 <>
-                  <a className="lp-phone" href={`tel:+${digits}`}>{listing.agentPhone}</a>
-                  <a className="lp-btn" href={`https://wa.me/${digits}?text=${encodeURIComponent(`Hello, I am asking about "${listing.title}".`)}`} target="_blank" rel="noreferrer">Message on WhatsApp</a>
+                  <div className="lp-agent">
+                    <p>
+                      {digits ? "Call" : "Listed by"} <b>{listing.agentName || "CW Real Estate"}</b>
+                      <span>{agent?.role || "CW Real Estate"}</span>
+                    </p>
+                  </div>
+                  {digits ? <a className="lp-phone" href={`tel:+${digits}`}>{listing.agentPhone}</a> : null}
                 </>
-              ) : null}
+              )}
+              {digits ? <a className="lp-btn" href={`https://wa.me/${digits}?text=${encodeURIComponent(`Hello, I am asking about "${listing.title}".`)}`} target="_blank" rel="noreferrer">Message on WhatsApp</a> : null}
+              {base === "/listings" ? <a className="lp-ask" href="#enquire">Or send us an enquiry</a> : null}
             </div>
           ) : null}
           {listing.sourceUrl ? <a className="lp-source" href={listing.sourceUrl} target="_blank" rel="noreferrer">See this plot on cwlagos.com</a> : null}
@@ -96,6 +112,8 @@ export default function PlotDetail({ listing, photos, cards = [], areaViews = nu
         </div>
       </div>
 
+      {base === "/listings" ? <EnquiryForm listingId={listing.id} title={listing.title} /> : null}
+
       <section className="lp-similar" aria-labelledby="lp-similar">
         <header>
           <h2 id="lp-similar">Similar plots in {listing.neighborhoodName}</h2>
@@ -109,7 +127,7 @@ export default function PlotDetail({ listing, photos, cards = [], areaViews = nu
           </p>
         </header>
         {similar.length ? (
-          <ul className="ls-grid">
+          <ul className="ls-grid" data-mo-group="">
             {similar.map((item) => (
               <li key={item.id}><Card listing={item} place={place} base={base} /></li>
             ))}

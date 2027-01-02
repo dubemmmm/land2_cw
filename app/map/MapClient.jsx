@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LocateFixed, Minus, Plus, Search } from "lucide-react";
-import { confidenceLevel, confidencePattern, confidenceScore } from "@/lib/metrics";
+import { confidenceScore } from "@/lib/metrics";
 import { PRICE_GRADIENT, priceScale } from "@/lib/priceColour";
 import { areaPhoto, photoCredits } from "@/lib/photos";
 import { useCurrency } from "@/components/Currency";
@@ -19,7 +19,6 @@ const UNPRICED_SIDE = 12;
 export default function MapClient({ initialNeighborhoods, prices = NO_PRICES, isAdmin = false }) {
   const [records, setRecords] = useState(initialNeighborhoods);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("all");
   const [selectedId, setSelectedId] = useState(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ name: "", jurisdiction: "Lagos" });
@@ -41,13 +40,9 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES, is
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return trackedRecords.filter((n) => {
-      const score = confidenceScore(n);
-      const level = confidenceLevel(score).toLowerCase();
-      const matchesFilter = filter === "all" || level === filter;
-      const matchesQuery = !q || `${n.name} ${n.jurisdiction}`.toLowerCase().includes(q);
-      return matchesFilter && matchesQuery;
+      return !q || `${n.name} ${n.jurisdiction}`.toLowerCase().includes(q);
     });
-  }, [trackedRecords, query, filter]);
+  }, [trackedRecords, query]);
 
   const maxPrice = useMemo(
     () => trackedRecords.reduce((max, n) => Math.max(max, Number(prices[n.id]) || 0), 0),
@@ -149,7 +144,6 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES, is
     if (center && mapInstance.current) mapInstance.current.panTo(center);
   }
 
-  const selectedScore = selected ? confidenceScore(selected) : 0;
   const selectedPhoto = selected ? areaPhoto(selected.id, 960) : null;
   const selectedPrice = selected ? Number(prices[selected.id]) || 0 : 0;
 
@@ -195,20 +189,6 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES, is
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-
-          <div className="cw-tabs map-filter-tabs" role="group" aria-label="Filter by confidence">
-            {["all", "high", "medium"].map((item) => (
-              <button
-                className={filter === item ? "active" : ""}
-                type="button"
-                key={item}
-                aria-pressed={filter === item}
-                onClick={() => setFilter(item)}
-              >
-                {item.charAt(0).toUpperCase() + item.slice(1)}
-              </button>
-            ))}
-          </div>
         </div>
 
         <div className="map-panel-scroll">
@@ -227,13 +207,6 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES, is
                   <dt>Price per m²</dt>
                   <dd className="sq-fig">{selectedPrice ? money(selectedPrice) : "Not priced yet"}</dd>
                 </div>
-                <div>
-                  <dt>Data confidence</dt>
-                  <dd className="sq-fig">
-                    <i className={`sq-pat sq-pat-${confidencePattern(selectedScore)}`} aria-hidden="true" />
-                    {confidenceLevel(selectedScore)} · {selectedScore}
-                  </dd>
-                </div>
               </dl>
               <Link className="cw-link" href={`/locations/${selected.id}`}>
                 Open the {selected.name} page
@@ -244,8 +217,6 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES, is
 
           <div className="map-location-list">
             {filtered.map((n) => {
-              const score = confidenceScore(n);
-              const level = confidenceLevel(score);
               const price = Number(prices[n.id]) || 0;
               const isSelected = selected?.id === n.id;
               return (
@@ -259,7 +230,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES, is
                   <i className="map-swatch" style={{ background: scale.colour(price) }} aria-hidden="true" />
                   <span className="map-location-text">
                     <strong>{n.name}</strong>
-                    <span>{n.jurisdiction} · {level} {score}</span>
+                    <span>{n.jurisdiction}</span>
                   </span>
                   <span className="map-location-price sq-fig">{price ? `${money(price)}/m²` : "—"}</span>
                 </button>
@@ -270,7 +241,7 @@ export default function MapClient({ initialNeighborhoods, prices = NO_PRICES, is
 
           {showsPhoto && (
             <p className="sq-photo-credit map-photo-credit">
-              Area views are stand-in photos from Wikimedia Commons. {photoCredits}
+              Area views are from Wikimedia Commons, Unsplash and Pexels. {photoCredits}
             </p>
           )}
         </div>
@@ -327,7 +298,6 @@ function escapeHtml(value) {
 function drawLocations(L, group, records, { prices, maxPrice, scale, selectedId, onSelect, money }) {
   group.clearLayers();
   records.forEach((n) => {
-    const score = confidenceScore(n);
     const price = Number(prices[n.id]) || 0;
     const isSelected = n.id === selectedId;
     const select = () => onSelect(n.id);
@@ -356,7 +326,7 @@ function drawLocations(L, group, records, { prices, maxPrice, scale, selectedId,
       iconSize: [side, side],
       iconAnchor: [side / 2, side / 2]
     });
-    const figure = price ? `${money(price)}/m²` : String(score);
+    const figure = price ? `${money(price)}/m²` : "No price yet";
 
     L.marker(center, {
       icon,

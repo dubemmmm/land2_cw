@@ -9,6 +9,7 @@ import PriceTrace from "@/components/PriceTrace";
 import { useCurrency } from "@/components/Currency";
 import { formatDate } from "@/lib/metrics";
 import { areaPhoto, photoCredits } from "@/lib/photos";
+import EnquiryForm from "@/components/EnquiryForm";
 
 const DEFAULT_CURRENT_YEAR = 2026;
 
@@ -258,8 +259,18 @@ export default function EstateDetailClient({ estate, resources = [], pricedLocat
         </section>
       ) : null}
 
+      <EnquiryForm
+        source="estate"
+        areaId={estate.parentSlug}
+        subject={estate.name}
+        title={estate.name}
+        lead={`Ask what is for sale in ${estate.name}, its title and its prices.`}
+        hint="Size, budget, what the land is for (optional)"
+        consentFor={estate.name}
+      />
+
       {lead ? (
-        <p className="sq-photo-credit">Area views are stand-in photos from Wikimedia Commons, not photos of this estate. {photoCredits}</p>
+        <p className="sq-photo-credit">Area views are from Wikimedia Commons, Unsplash and Pexels, not photos of this estate. {photoCredits}</p>
       ) : null}
     </div>
   );
